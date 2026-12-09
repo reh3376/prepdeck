@@ -1,0 +1,2 @@
+expect = "BLD-C07"
+note = "a columns map whose widths do not add up to 5"

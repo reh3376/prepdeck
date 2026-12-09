@@ -1,0 +1,40 @@
+id = "approach"
+label = "Approach"
+order = 2
+title = "The first year: how I would approach the role"
+subtitle = "Eight steps, each answering one question. Select any part to open it."
+summary = "Eight steps from listening to a three-plant standard"
+layout = "sequence"
+sources = "Source: the published role description and my own plan, December 2026."
+
+[[cascade]]
+label = "GOAL"
+text = "Three plants on one operating standard by 2028."
+
+[[cascade]]
+label = "HELD TO"
+text = "Safety, product quality and the plants' own targets."
+
+[[cascade]]
+label = "THE MEANS"
+text = "One proven standard per system, moved line by line."
+
+[sequence]
+heading = "The year"
+description = "Eight steps, with the answer to each question inside the card"
+parts = [
+  { part = "approach-listen", label = "1 · Why", title = "Listen", text = "What do the plants need first?" },
+  { part = "approach-baseline", label = "2 · Why", title = "Baseline", text = "Where are we today, in numbers?" },
+  { part = "approach-standard", label = "3 · What", title = "Standard", text = "What does good look like?" },
+  { part = "approach-data", label = "4 · What", title = "Data model", text = "Which numbers do all plants share?" },
+  { part = "approach-pilot", label = "5 · How", title = "Pilot", text = "Where do we prove it?" },
+  { part = "approach-scale", label = "6 · How", title = "Scale", text = "How does it reach three plants?" },
+  { part = "approach-sustain", label = "7 · Behaves", title = "Sustain", text = "Who keeps it working?" },
+  { part = "approach-review", label = "8 · Today", title = "Review", text = "How will we know it worked?" },
+]
+supporting = [
+  { part = "approach-people", label = "Who it serves", title = "Operators first", text = "Shift leads, planners, plant managers" },
+  { part = "approach-safety", label = "Held to", title = "Safety and quality", text = "No change without a safety review" },
+  { part = "approach-budget", label = "Paid for", title = "Budget", text = "Within the capital plan" },
+  { part = "approach-risks", label = "Watch for", title = "Risks", text = "What could slow it down" },
+]

@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentation</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+/* prepdeck deck engine: 1920x1080 stage scaled to the window, click-paced builds,
+   speaker notes, presenter window, navigation panel, glossary. Offline, no network. */
+:root {
+  --ink: #12100D; --ink-2: #1E1913; --ink-3: #2B241C; --line-d: #3A3127; --ctl-d: #4A3F33;
+  --paper: #F5F0E6; --paper-2: #FFFCF6; --line-l: #D6C8B1; --card-line-l: #E2D8C6;
+  --accent: #FFB020; --accent-text: #8F4E0B; --eyebrow-d: #F2B451;
+  --second: #4CC3FF; --second-text: #17548C; --third: #E9D7B5;
+  --accent-bg: #E39A2E; --accent-bg-text: #3A230A;
+  --txt-l: #14110D; --body-l: #43382C; --muted-l: #63564A;
+  --txt-d: #FBF8F2; --body-d: #DDD1BE; --muted-d: #AFA28F; --grid-d: #5B4F43;
+  --serif: 'EB Garamond', 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
+  --sans: 'Inter', 'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+  --mono: 'IBM Plex Mono', Menlo, Consolas, monospace;
+}
+/*DECK-THEME*/
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #090806; overflow: hidden; }
+body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+#viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#stage { width: 1920px; height: 1080px; position: relative; flex: none; transform-origin: center center; overflow: hidden; background: var(--ink); }
+
+/* ---------- slides ---------- */
+.slide { position: absolute; inset: 0; padding: 104px 128px 150px; display: flex; flex-direction: column;
+  background: var(--paper); color: var(--body-l); opacity: 0; visibility: hidden;
+  transition: opacity .55s ease, visibility 0s linear .55s; }
+.slide.active { opacity: 1; visibility: visible; transition: opacity .55s ease, visibility 0s; z-index: 2; }
+.slide.dark { background: var(--ink); color: var(--body-d); }
+.slide.accent { background: var(--accent-bg); color: var(--txt-l); }
+.notes { display: none; }
+
+/* ---------- type ---------- */
+.eyebrow { font: 600 24px/1.2 var(--sans); letter-spacing: 4px; text-transform: uppercase; color: var(--accent-text); margin: 0; }
+.dark .eyebrow { color: var(--eyebrow-d); }
+.accent .eyebrow { color: var(--accent-bg-text); }
+h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 600; }
+.title { font-size: 64px; line-height: 1.08; letter-spacing: -0.5px; color: var(--txt-l); margin-top: 16px; max-width: 1600px; }
+.dark .title { color: var(--txt-d); }
+.lead { font-size: 32px; line-height: 1.42; margin: 0; color: var(--body-l); max-width: 1600px; }
+.dark .lead { color: var(--body-d); }
+.accent .lead { color: var(--accent-bg-text); }
+.lead-wrap { margin-top: 44px; }
+.small { font-size: 24px; line-height: 1.4; margin: 0; color: var(--muted-l); }
+.dark .small { color: var(--muted-d); }
+.accent .small { color: var(--accent-bg-text); }
+b, strong { font-weight: 600; }
+.hl { color: var(--accent-text); }
+.dark .hl { color: var(--accent); }
+.accent .hl { color: var(--txt-l); text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 6px; }
+code { font-family: var(--mono); font-size: .9em; }
+abbr.gl { text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 6px; cursor: help; }
+.foot { position: absolute; left: 128px; right: 128px; bottom: 52px; display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; font-size: 20px; line-height: 1.35; color: var(--muted-l); }
+.dark .foot { color: var(--muted-d); }
+.accent .foot { color: var(--accent-bg-text); }
+.foot .pg { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.body { flex: 1; display: flex; min-height: 0; margin-top: 44px; }
+.row { display: flex; gap: 40px; }
+.col { display: flex; flex-direction: column; }
+.grow { flex: 1; min-width: 0; }
+.num { font-family: var(--serif); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; line-height: 1; letter-spacing: -1px; }
+
+/* ---------- motion ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.6); } 70% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes growx { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes slideL { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: none; } }
+.a { opacity: 0; }
+.active .a { animation: rise .85s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--d, 0) * 1ms); }
+.active .a.f { animation-name: fade; animation-duration: 1s; }
+.active .a.p { animation-name: pop; animation-duration: .7s; }
+.active .a.l { animation-name: slideL; }
+.grow-x { transform-origin: left center; transform: scaleX(0); }
+.active .grow-x { animation: growx 1.1s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--d, 0) * 1ms); }
+svg .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.active svg .draw { animation: draw 1.8s cubic-bezier(.45,.05,.25,1) both; animation-delay: calc(var(--d, 0) * 1ms); }
+svg .pt { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.active svg .pt { animation: pop .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--d, 0) * 1ms); }
+svg .sf { opacity: 0; }
+.active svg .sf { animation: fade 1s ease both; animation-delay: calc(var(--d, 0) * 1ms); }
+.frag { opacity: 0; transform: translateY(20px); transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
+.frag.on { opacity: 1; transform: none; }
+.built .a, .built .grow-x, .built svg .draw, .built svg .pt, .built svg .sf { animation-duration: .01ms !important; animation-delay: 0ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  .active .a, .active .grow-x, .active svg .draw, .active svg .pt, .active svg .sf { animation-duration: .01ms !important; animation-delay: 0ms !important; }
+}
+
+/* ---------- cards, ticks, pills ---------- */
+.card { background: var(--paper-2); border: 1px solid var(--card-line-l); border-radius: 18px; padding: 36px 40px; }
+.dark .card { background: var(--ink-2); border-color: var(--line-d); }
+.accent .card { background: var(--ink); border-color: var(--ink); color: var(--body-d); }
+.card h3 { font-size: 40px; line-height: 1.12; color: var(--txt-l); }
+.dark .card h3, .accent .card h3 { color: var(--txt-d); }
+.card .tag { font: 600 22px/1.2 var(--sans); letter-spacing: 3px; text-transform: uppercase; color: var(--muted-l); margin: 0 0 14px; }
+.dark .card .tag, .accent .card .tag { color: var(--muted-d); }
+.card.hi { border: 3px solid var(--accent-text); box-shadow: 0 10px 40px rgba(0,0,0,.12); }
+.dark .card.hi { border-color: var(--accent); }
+.cardp { font-size: 29px; line-height: 1.42; color: var(--body-l); margin: 16px 0 0; }
+.dark .cardp, .accent .cardp { color: var(--body-d); }
+.ticks { list-style: none; padding: 0; margin: 22px 0 0; }
+.ticks li { font-size: 30px; line-height: 1.35; padding: 10px 0 10px 40px; position: relative; color: var(--body-l); }
+.dark .ticks li, .accent .card .ticks li { color: var(--body-d); }
+.ticks li::before { content: ""; position: absolute; left: 4px; top: 25px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted-l); }
+.hi .ticks li::before { background: var(--accent-text); }
+.dark .hi .ticks li::before, .dark .ticks.dots li::before { background: var(--accent); }
+.pills { gap: 24px; margin-top: 34px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 16px; padding: 18px 30px; border-radius: 999px; font-size: 30px; font-weight: 600; background: var(--txt-l); color: var(--paper); margin: 0; }
+.dark .pill { background: var(--accent); color: var(--txt-l); }
+.pill .tn { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent-bg); color: var(--txt-l); font-weight: 700; }
+.dark .pill .tn { background: var(--ink); color: var(--accent); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-content: start; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; align-content: start; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; align-content: start; }
+.grid2 .card .tag { color: var(--accent-text); font-size: 24px; }
+.dark .grid2 .card .tag { color: var(--accent); }
+.num.xl { font-size: 92px; color: var(--accent-text); margin-top: 6px; }
+.dark .num.xl, .accent .num.xl { color: var(--accent); }
+
+/* ---------- layout: cover ---------- */
+.cover { padding: 0; }
+.cover .glow { position: absolute; inset: 0; background: radial-gradient(1200px 800px at 82% 40%, rgba(255,176,32,.20), transparent 60%), radial-gradient(900px 700px at 95% 95%, rgba(76,195,255,.12), transparent 60%); }
+.cover:not(.dark):not(.accent) .glow { background: radial-gradient(1100px 760px at 85% 40%, rgba(143,78,11,.14), transparent 60%); }
+.cover .inner { position: absolute; left: 128px; top: 0; bottom: 0; width: 1300px; display: flex; flex-direction: column; justify-content: center; }
+.cover h1 { font-size: 168px; line-height: .98; letter-spacing: -3px; color: var(--txt-l); margin-top: 24px; }
+.dark.cover h1 { color: var(--txt-d); }
+.cover .rule, .close-wrap .rule { width: 260px; height: 8px; background: var(--accent-text); border-radius: 4px; margin: 44px 0 40px; }
+.dark.cover .rule, .dark .close-wrap .rule { background: var(--accent); }
+.accent.cover .rule, .accent .close-wrap .rule { background: var(--txt-l); }
+.cover .sub { font-size: 40px; line-height: 1.3; color: var(--body-l); margin: 0; max-width: 1100px; }
+.dark.cover .sub { color: var(--body-d); }
+.cover .by { position: absolute; left: 128px; bottom: 72px; font-size: 26px; color: var(--muted-l); margin: 0; }
+.dark.cover .by { color: var(--muted-d); }
+
+/* ---------- layout: stats ---------- */
+.stats-row { align-items: center; gap: 72px; }
+.divider { width: 3px; align-self: stretch; margin: 40px 0; background: var(--line-l); }
+.dark .divider { background: var(--line-d); }
+.bigstat .num { font-size: 240px; color: var(--txt-l); }
+.stats-3 .bigstat .num { font-size: 180px; }
+.stats-4 .bigstat .num { font-size: 140px; }
+.dark .bigstat .num { color: var(--txt-d); }
+.bigstat .num.amb { color: var(--accent-text); }
+.dark .bigstat .num.amb { color: var(--accent); }
+.bigstat .cap { font-size: 32px; line-height: 1.4; color: var(--body-l); margin: 18px 0 0; max-width: 720px; }
+.dark .bigstat .cap { color: var(--body-d); }
+.bigstat .uline { height: 8px; width: 180px; background: var(--accent-text); border-radius: 4px; margin-top: 18px; }
+.dark .bigstat .uline { background: var(--accent); }
+
+/* ---------- layout: statement ---------- */
+.quote-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.bigquote { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 156px; line-height: 1; color: var(--txt-l); margin: 0; letter-spacing: -2px; }
+.bigquote.long { font-size: 96px; line-height: 1.08; }
+.dark .bigquote { color: var(--txt-d); }
+.attrib { font-size: 30px; color: var(--muted-l); margin: 26px 0 0; }
+.dark .attrib { color: var(--muted-d); }
+.accent .attrib { color: var(--accent-bg-text); }
+.statement { font-family: var(--serif); font-weight: 600; font-size: 58px; line-height: 1.16; color: var(--txt-l); margin: 70px 0 0; max-width: 1560px; border-top: 4px solid currentColor; padding-top: 40px; }
+.dark .statement { color: var(--txt-d); }
+
+/* ---------- layout: bars ---------- */
+.hbars { display: flex; flex-direction: column; gap: 30px; margin-top: 40px; }
+.hbar { display: grid; grid-template-columns: 470px 1fr 230px; align-items: center; gap: 28px; }
+.hbar .lab { font-size: 30px; line-height: 1.25; color: var(--txt-l); font-weight: 600; }
+.dark .hbar .lab { color: var(--txt-d); }
+.hbar .lab small { display: block; font-size: 24px; font-weight: 400; color: var(--muted-l); margin-top: 4px; }
+.dark .hbar .lab small { color: var(--muted-d); }
+.hbar .track { height: 64px; background: #E9E0D0; border-radius: 10px; position: relative; overflow: hidden; }
+.dark .hbar .track { background: #241E17; }
+.hbar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 10px; background: var(--accent-text); }
+.dark .hbar .fill { background: var(--accent); }
+.hbar .fill.second { background: var(--second-text); }
+.dark .hbar .fill.second { background: var(--second); }
+.hbar .fill.muted { background: var(--muted-l); }
+.dark .hbar .fill.muted { background: var(--muted-d); }
+.hbar .fill.hatch { background: repeating-linear-gradient(135deg, var(--second) 0 16px, var(--second-text) 16px 30px); }
+.hbar .val { font-family: var(--serif); font-size: 64px; font-weight: 600; color: var(--txt-l); line-height: 1; }
+.dark .hbar .val { color: var(--txt-d); }
+.hbar .val small { font-family: var(--sans); font-size: 22px; font-weight: 400; color: var(--muted-l); display: block; margin-top: 6px; letter-spacing: 0; }
+.dark .hbar .val small { color: var(--muted-d); }
+
+/* ---------- layout: rows ---------- */
+.rows { margin-top: 30px; }
+.wrow { display: grid; grid-template-columns: 250px 440px 1fr; gap: 34px; align-items: center; padding: 24px 0; border-bottom: 2px solid var(--line-l); }
+.dark .wrow { border-color: var(--line-d); }
+.wrow.head { padding-top: 0; border-bottom-width: 3px; font-size: 22px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted-l); }
+.dark .wrow.head { color: var(--muted-d); }
+.when { justify-self: start; background: var(--txt-l); color: var(--paper); font-size: 24px; font-weight: 700; padding: 10px 20px; border-radius: 999px; white-space: nowrap; }
+.dark .when { background: var(--accent); color: var(--txt-l); }
+.what { font-size: 32px; font-weight: 700; color: var(--txt-l); }
+.dark .what { color: var(--txt-d); }
+.means { font-size: 29px; line-height: 1.35; color: var(--body-l); }
+.dark .means { color: var(--body-d); }
+
+/* ---------- layout: chart ---------- */
+svg text { font-family: var(--sans); }
+.chart-wrap { position: relative; flex: none; }
+.chart-wrap svg { display: block; }
+.legend { display: flex; gap: 36px; font-size: 26px; font-weight: 600; margin-bottom: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 12px; }
+.legend i { display: inline-block; width: 40px; height: 8px; border-radius: 4px; }
+.events { gap: 30px; padding-top: 70px; }
+.ev { border-left: 6px solid var(--accent-text); padding: 6px 0 6px 26px; }
+.dark .ev { border-color: var(--accent); }
+.ev p { margin: 0; font-size: 28px; line-height: 1.38; color: var(--txt-l); }
+.dark .ev p { color: var(--txt-d); }
+.ev .yr { font-family: var(--serif); font-weight: 600; font-size: 48px; color: var(--accent-text); line-height: 1.1; margin-bottom: 6px; }
+.dark .ev .yr { color: var(--accent); }
+
+/* ---------- layout: text ---------- */
+.textbox { font-size: 34px; line-height: 1.42; color: var(--body-l); max-width: 1560px; }
+.dark .textbox { color: var(--body-d); }
+.textbox p { margin: 0 0 24px; }
+.textbox ul { list-style: none; padding: 0; margin: 0 0 24px; }
+.textbox li { padding: 8px 0 8px 40px; position: relative; }
+.textbox li::before { content: ""; position: absolute; left: 4px; top: 26px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-text); }
+.dark .textbox li::before { background: var(--accent); }
+.textbox ol { margin: 0 0 24px; padding-left: 48px; }
+.textbox ol li::before { display: none; }
+
+/* ---------- layout: close ---------- */
+.close-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.closeq { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 86px; line-height: 1.14; color: var(--txt-l); margin: 34px 0 0; max-width: 1640px; letter-spacing: -1px; }
+.dark .closeq { color: var(--txt-d); }
+
+/* ---------- interactive controls (for html slides) ---------- */
+.seg { display: flex; gap: 14px; flex-wrap: wrap; }
+.seg button { font: 600 26px/1 var(--sans); padding: 18px 26px; border-radius: 14px; cursor: pointer; background: #241E17; color: var(--body-d); border: 2px solid var(--ctl-d); transition: background .25s, color .25s, border-color .25s; }
+.seg button:hover { border-color: var(--accent); color: var(--txt-d); }
+.seg button.sel { background: var(--accent); color: var(--txt-l); border-color: var(--accent); }
+
+/* ---------- overlays ---------- */
+#progress { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--accent); width: 0; transition: width .5s ease; z-index: 20; }
+#blackout { position: absolute; inset: 0; background: #000; z-index: 30; opacity: 0; pointer-events: none; transition: opacity .4s; }
+#blackout.on { opacity: 1; }
+#fitreport { position: absolute; left: 48px; top: 40px; z-index: 41; max-width: 1200px; max-height: 960px; overflow: auto; background: rgba(18,16,13,.96); color: var(--body-d); border: 2px solid var(--accent); border-radius: 18px; padding: 28px 34px; font: 24px/1.55 var(--sans); display: none; white-space: pre-wrap; }
+#fitreport.on { display: block; }
+#fitreport b { color: var(--accent); }
+#help { position: absolute; right: 48px; top: 40px; z-index: 40; background: rgba(18,16,13,.94); color: var(--body-d); border: 1px solid var(--ctl-d); border-radius: 18px; padding: 28px 34px; font-size: 24px; line-height: 1.7; opacity: 0; pointer-events: none; transition: opacity .4s; }
+#help.on { opacity: 1; }
+#help b { color: var(--accent); display: inline-block; min-width: 150px; }
+#toast { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 40; background: rgba(18,16,13,.92); color: var(--body-d); border: 1px solid var(--ctl-d); border-radius: 999px; padding: 14px 28px; font-size: 22px; opacity: 0; transition: opacity .5s; pointer-events: none; white-space: nowrap; }
+#toast.on { opacity: 1; }
+#glossary { position: absolute; inset: 0; z-index: 35; background: var(--ink); color: var(--body-d); padding: 96px 128px 0; display: none; flex-direction: column; }
+#glossary.on { display: flex; }
+#glossary .gtop { display: flex; justify-content: space-between; align-items: center; gap: 40px; }
+#glossary h2 { font-size: 64px; color: var(--txt-d); }
+#glossary .back { font: 600 26px/1 var(--sans); padding: 18px 28px; border-radius: 14px; cursor: pointer; background: var(--accent); color: var(--txt-l); border: 0; }
+#glossary .glist { margin: 36px 0 0; padding: 0 0 80px; overflow: auto; columns: 2; column-gap: 80px; }
+#glossary .gi { break-inside: avoid; padding: 16px 0; border-bottom: 1px solid var(--line-d); }
+#glossary dt { font: 700 30px/1.25 var(--sans); color: var(--accent); }
+#glossary dd { margin: 6px 0 0; font-size: 26px; line-height: 1.4; color: var(--body-d); }
+#glossary .gi.here dt::after { content: "on this slide"; margin-left: 16px; font: 600 18px/1 var(--sans); letter-spacing: 2px; text-transform: uppercase; color: var(--second); }
+
+/* ---------- left slide-out navigation (screen pixels, outside the scaled stage) ---------- */
+#navpanel { position: fixed; left: 0; top: 50%; z-index: 60; transform: translate(-100%, -50%); transition: transform .35s cubic-bezier(.2,.7,.2,1); font-family: var(--sans); }
+#navpanel.open { transform: translate(0, -50%); }
+.nav-body { display: flex; flex-direction: column; gap: 2px; width: 212px; padding: 14px 12px; background: rgba(18,16,13,.97); border: 1px solid var(--ctl-d); border-left: none; border-radius: 0 16px 16px 0; box-shadow: none; transition: box-shadow .35s ease; }
+#navpanel.open .nav-body { box-shadow: 0 12px 44px rgba(0,0,0,.5); }
+.nav-body button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 10px; background: transparent; color: #E8DECD; font: 600 16px/1.1 var(--sans); text-align: left; cursor: pointer; }
+.nav-body button:hover:not(:disabled), .nav-body button:focus-visible { background: #2E261D; color: #FBF8F2; outline: none; }
+.nav-body button:disabled { opacity: .32; cursor: default; }
+#navpanel svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.nav-body button svg { color: var(--accent); }
+.nav-sep { height: 1px; background: var(--line-d); margin: 6px 4px; }
+.nav-pos { margin: 10px 8px 0; font-size: 14px; color: #B5A893; }
+.nav-pos b { color: #FBF8F2; }
+.nav-title { margin: 4px 8px 2px; font-size: 13px; line-height: 1.35; color: #B5A893; }
+.nav-handle { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); width: 26px; height: 92px; padding: 0; display: flex; align-items: center; justify-content: center; background: rgba(18,16,13,.92); color: var(--accent); border: 1px solid var(--ctl-d); border-left: none; border-radius: 0 12px 12px 0; cursor: pointer; opacity: 0; transition: opacity .4s; }
+#navpanel.awake .nav-handle, #navpanel.open .nav-handle, #navpanel:focus-within .nav-handle { opacity: 1; }
+.nav-handle svg { width: 16px; height: 16px; transition: transform .35s; }
+#navpanel.open .nav-handle svg { transform: rotate(180deg); }
+
+/* ---------- print: one slide per page, fully built (Chrome: Print, Save as PDF) ---------- */
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  html, body { height: auto; overflow: visible; background: none; }
+  #viewport { position: static; display: block; }
+  #stage { transform: none !important; height: auto; overflow: visible; background: none; }
+  .slide { position: relative; opacity: 1; visibility: visible; width: 1920px; height: 1080px; break-after: page; transition: none; }
+  .slide .a, .slide .frag, .slide .grow-x, .slide svg .pt, .slide svg .sf { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .slide svg .draw { stroke-dashoffset: 0 !important; animation: none !important; }
+  #progress, #blackout, #help, #toast, #glossary, #navpanel { display: none !important; }
+}
+/*DECK-CSS*/
+</style>
+<script type="application/json" id="deck-config">{}</script>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<!-- ======================= CONTENT START ======================= -->
+<!-- ======================= CONTENT END ========================= -->
+<div id="glossary" role="dialog" aria-modal="true" aria-label="Glossary">
+ <div class="gtop"><h2>Glossary</h2><button type="button" class="back" id="glossBack">← Back to slide <span id="glossFrom">1</span></button></div>
+ <dl class="glist" id="glossList"></dl>
+</div>
+<div id="progress"></div>
+<div id="blackout"></div>
+<div id="toast"></div>
+<div id="fitreport" role="status"></div>
+<div id="help">
+ <b>→ / click</b> next build or slide<br>
+ <b>← / right-click</b> back<br>
+ <b>P</b> presenter view (notes, timer)<br>
+ <b>F</b> full screen<br>
+ <b>B</b> black screen<br>
+ <b>G</b> glossary (Esc or G goes back)<br>
+ <b>N</b> navigation panel (or the left edge)<br>
+ <b>Home / End</b> first / last slide<br>
+ <b>O</b> check every slide fits (layout report)<br>
+ <b>? / H</b> toggle this help
+</div>
+</div>
+</div>
+
+<nav id="navpanel" aria-label="Slide navigation">
+ <div class="nav-body">
+  <button type="button" data-nav="home" title="First slide (Home)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h5v-6h3v6h5V10"/></svg><span>Home</span></button>
+  <div class="nav-sep"></div>
+  <button type="button" data-nav="-2" title="Back two slides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 17 6.5 12l5-5"/><path d="M18 17l-5-5 5-5"/></svg><span>Back 2 slides</span></button>
+  <button type="button" data-nav="-1" title="Back one slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Back 1 slide</span></button>
+  <button type="button" data-nav="1" title="Forward one slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg><span>Forward 1 slide</span></button>
+  <button type="button" data-nav="2" title="Forward two slides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17l5-5-5-5"/><path d="M12.5 17l5-5-5-5"/></svg><span>Forward 2 slides</span></button>
+  <div class="nav-sep"></div>
+  <button type="button" data-nav="last" title="Last slide (End)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18l6-6-6-6"/><path d="M17 6v12"/></svg><span>Last</span></button>
+  <button type="button" data-nav="glossary" title="Glossary (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span>Glossary</span></button>
+  <p class="nav-pos">Slide <b id="navPos">1</b> of <span id="navTotal">1</span></p>
+  <p class="nav-title" id="navTitle"></p>
+ </div>
+ <button type="button" class="nav-handle" title="Navigation (N)" aria-label="Open slide navigation" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+  const CFG = JSON.parse(document.getElementById('deck-config').textContent || '{}');
+  const Deck = { hooks: {}, slides: [], idx: -1, step: 0, scale: 1, presenter: null, timers: [], config: CFG };
+  window.Deck = Deck;
+
+  /* ---------- animation helpers ---------- */
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  Deck.ease = { out: easeOut, inOut: easeInOut };
+  Deck.tween = function (dur, delay, fn, ease) {
+    ease = ease || easeOut;
+    let raf = 0, cancelled = false;
+    const start = performance.now() + (delay || 0);
+    function frame(now) {
+      if (cancelled) return;
+      const t = Math.min(1, Math.max(0, (now - start) / dur));
+      fn(ease(t));
+      if (t < 1) raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    const cancel = () => { cancelled = true; cancelAnimationFrame(raf); };
+    Deck.timers.push(cancel);
+    return cancel;
+  };
+  Deck.format = function (v, dec, prefix, suffix) {
+    const s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    return (prefix || '') + s + (suffix || '');
+  };
+  function runCountUps(slide, built) {
+    slide.querySelectorAll('[data-count]').forEach(el => {
+      const target = parseFloat(el.dataset.count);
+      const dec = parseInt(el.dataset.dec || '0', 10);
+      const pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
+      const from = parseFloat(el.dataset.from || '0');
+      if (built || el.closest('.frag')) { el.textContent = Deck.format(target, dec, pre, suf); return; }
+      el.textContent = Deck.format(from, dec, pre, suf);
+      Deck.tween(parseInt(el.dataset.dur || '1600', 10), parseInt(el.dataset.delay || '200', 10),
+        p => { el.textContent = Deck.format(from + (target - from) * p, dec, pre, suf); });
+    });
+  }
+
+  /* ---------- layout ---------- */
+  function fit() {
+    const stage = document.getElementById('stage');
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080) || 1;
+    Deck.scale = s;
+    stage.style.transform = 'scale(' + s + ')';
+    window.dispatchEvent(new CustomEvent('deckscale', { detail: s }));
+  }
+
+  /* ---------- navigation ---------- */
+  function stepsFor(slide) {
+    let n = 0;
+    slide.querySelectorAll('.frag').forEach(f => { n = Math.max(n, parseInt(f.dataset.step || '1', 10)); });
+    const h = Deck.hooks[slide.id];
+    if (h && h.steps) n = Math.max(n, h.steps);
+    const d = parseInt(slide.dataset.steps || '0', 10);
+    return Math.max(n, d);
+  }
+  Deck.stepsFor = stepsFor;
+  function applyFrags(slide, step) {
+    slide.querySelectorAll('.frag').forEach(f => f.classList.toggle('on', parseInt(f.dataset.step || '1', 10) <= step));
+  }
+  function go(i, opts) {
+    opts = opts || {};
+    if (i < 0 || i >= Deck.slides.length) return;
+    const prev = Deck.slides[Deck.idx];
+    if (prev) {
+      const ph = Deck.hooks[prev.id];
+      if (ph && ph.leave) ph.leave(prev);
+      prev.classList.remove('active', 'built');
+    }
+    Deck.timers.forEach(c => c());
+    Deck.timers = [];
+    Deck.idx = i;
+    const slide = Deck.slides[i];
+    const built = !!opts.built;
+    const total = stepsFor(slide);
+    Deck.step = built ? total : 0;
+    slide.classList.toggle('built', built);
+    void slide.offsetWidth; // restart CSS animations
+    slide.classList.add('active');
+    applyFrags(slide, Deck.step);
+    runCountUps(slide, built);
+    const h = Deck.hooks[slide.id];
+    if (h && h.enter) h.enter(slide, built);
+    if (h && h.step && Deck.step > 0) h.step(Deck.step, slide, true);
+    document.getElementById('progress').style.width = ((i + 1) / Deck.slides.length * 100) + '%';
+    updateNav();
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+    syncPresenter();
+  }
+  Deck.go = go;
+  Deck.next = function () {
+    if (glossaryOpen()) return;
+    const slide = Deck.slides[Deck.idx];
+    const total = stepsFor(slide);
+    if (Deck.step < total) {
+      Deck.step++;
+      applyFrags(slide, Deck.step);
+      const h = Deck.hooks[slide.id];
+      if (h && h.step) h.step(Deck.step, slide, false);
+      syncPresenter();
+    } else {
+      go(Deck.idx + 1);
+    }
+  };
+  Deck.prev = function () {
+    if (glossaryOpen()) return;
+    const slide = Deck.slides[Deck.idx];
+    if (Deck.step > 0) {
+      Deck.step--;
+      applyFrags(slide, Deck.step);
+      const h = Deck.hooks[slide.id];
+      if (h && h.step) h.step(Deck.step, slide, false);
+      syncPresenter();
+    } else {
+      go(Deck.idx - 1, { built: true });
+    }
+  };
+  Deck.jump = function (delta) {
+    const t = Math.max(0, Math.min(Deck.slides.length - 1, Deck.idx + delta));
+    if (t !== Deck.idx) go(t, delta < 0 ? { built: true } : {});
+  };
+
+  /* ---------- glossary ---------- */
+  const glossTerms = Array.isArray(CFG.glossary) ? CFG.glossary : [];
+  function glossaryOpen() { return document.getElementById('glossary').classList.contains('on'); }
+  function slideTerms(slide) {
+    const out = [];
+    if (!slide) return out;
+    slide.querySelectorAll('abbr.gl[data-term]').forEach(a => { if (out.indexOf(a.dataset.term) < 0) out.push(a.dataset.term); });
+    return out;
+  }
+  Deck.slideTerms = slideTerms;
+  function buildGlossary() {
+    const dl = document.getElementById('glossList');
+    dl.textContent = '';
+    glossTerms.forEach(g => {
+      const div = document.createElement('div');
+      div.className = 'gi';
+      div.id = g.id;
+      const dt = document.createElement('dt');
+      dt.textContent = g.term;
+      const dd = document.createElement('dd');
+      dd.textContent = [g.full, g.definition].filter(Boolean).join('. ');
+      div.appendChild(dt); div.appendChild(dd); dl.appendChild(div);
+    });
+  }
+  function openGlossary() {
+    if (!glossTerms.length) { toast('This deck has no glossary'); return; }
+    const here = slideTerms(Deck.slides[Deck.idx]);
+    document.querySelectorAll('#glossList .gi').forEach(d => d.classList.toggle('here', here.indexOf(d.querySelector('dt').textContent) >= 0));
+    document.getElementById('glossFrom').textContent = Deck.idx + 1;
+    document.getElementById('glossary').classList.add('on');
+    const first = document.querySelector('#glossList .gi.here');
+    if (first && first.scrollIntoView) first.scrollIntoView({ block: 'nearest' });
+    document.getElementById('glossBack').focus();
+  }
+  function closeGlossary() {
+    document.getElementById('glossary').classList.remove('on');
+    document.getElementById('glossBack').blur();
+  }
+  Deck.openGlossary = openGlossary;
+  Deck.closeGlossary = closeGlossary;
+  Deck.toggleGlossary = () => (glossaryOpen() ? closeGlossary() : openGlossary());
+
+  /* ---------- presenter window ---------- */
+  function slideInfo(i) {
+    const s = Deck.slides[i];
+    if (!s) return null;
+    const n = s.querySelector('.notes');
+    const terms = slideTerms(s).map(t => { const g = glossTerms.find(x => x.term === t); return g ? (g.term + ' = ' + (g.full || g.definition)) : t; });
+    return { title: s.dataset.title || s.id, notes: n ? n.textContent.trim().replace(/\n\s+/g, '\n') : '', terms: terms };
+  }
+  Deck.slideInfo = slideInfo;
+  function syncPresenter() {
+    if (!Deck.presenter || Deck.presenter.closed) return;
+    const cur = slideInfo(Deck.idx), nxt = slideInfo(Deck.idx + 1);
+    Deck.presenter.postMessage({
+      deckState: true, idx: Deck.idx, total: Deck.slides.length,
+      step: Deck.step, steps: stepsFor(Deck.slides[Deck.idx]),
+      title: cur.title, notes: cur.notes, terms: cur.terms, next: nxt ? nxt.title : 'End of presentation',
+    }, '*');
+  }
+  const PRESENTER_HTML = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Presenter view</title>
+<style>
+body{margin:0;background:#12100D;color:#DDD1BE;font-family:Inter,'IBM Plex Sans','Segoe UI',Helvetica,Arial,sans-serif;display:flex;flex-direction:column;height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 26px;border-bottom:1px solid #3A3127}
+#timer{font-size:44px;font-weight:700;color:#FFB020;font-variant-numeric:tabular-nums}
+#pos{font-size:22px;color:#AFA28F}
+main{flex:1;overflow:auto;padding:22px 26px}
+#title{font-family:'EB Garamond',Georgia,serif;font-size:34px;color:#FBF8F2;margin:0 0 6px}
+#build{font-size:18px;color:#F2B451;margin:0 0 16px;letter-spacing:1px;text-transform:uppercase}
+#notes{font-size:24px;line-height:1.5;white-space:pre-wrap;margin:0;color:#EDE4D3}
+#terms{font-size:18px;line-height:1.5;color:#AFA28F;margin:18px 0 0;white-space:pre-wrap}
+footer{display:flex;gap:12px;align-items:center;padding:14px 26px;border-top:1px solid #3A3127}
+#next{flex:1;font-size:20px;color:#AFA28F}
+#next b{color:#FBF8F2}
+button{font:600 20px Inter,Arial,sans-serif;padding:12px 22px;border-radius:10px;border:2px solid #4A3F33;background:#241E17;color:#FBF8F2;cursor:pointer}
+button.go{background:#FFB020;color:#12100D;border-color:#FFB020}
+</style></head><body>
+<header><div id="pos">Waiting for the deck…</div><div id="timer">00:00</div><button id="reset">Reset timer</button></header>
+<main><h1 id="title"></h1><p id="build"></p><p id="notes"></p><p id="terms"></p></main>
+<footer><div id="next"></div><button id="prev">◀ Back</button><button class="go" id="fwd">Next ▶</button></footer>
+<script>
+var t0=Date.now();
+function pad(n){return (n<10?'0':'')+n}
+setInterval(function(){var s=Math.floor((Date.now()-t0)/1000);document.getElementById('timer').textContent=pad(Math.floor(s/60))+':'+pad(s%60)},500);
+document.getElementById('reset').onclick=function(){t0=Date.now()};
+function send(c){if(window.opener)window.opener.postMessage({deckCmd:c},'*')}
+document.getElementById('fwd').onclick=function(){send('next')};
+document.getElementById('prev').onclick=function(){send('prev')};
+document.addEventListener('keydown',function(e){
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();send('next')}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();send('prev')}
+ else if(e.key==='b'||e.key==='.'){send('blackout')}
+});
+var got=false;
+window.addEventListener('message',function(e){var d=e.data;if(!d||!d.deckState)return;got=true;
+ document.getElementById('pos').textContent='Slide '+(d.idx+1)+' of '+d.total;
+ document.getElementById('title').textContent=d.title;
+ document.getElementById('build').textContent=d.steps?('Build '+d.step+' of '+d.steps+(d.step<d.steps?' · next click reveals more':' · next click goes to the next slide')):'';
+ document.getElementById('notes').textContent=d.notes;
+ document.getElementById('terms').textContent=d.terms&&d.terms.length?('Terms on this slide:\\n'+d.terms.join('\\n')):'';
+ document.getElementById('next').innerHTML='Next slide: <b></b>';document.querySelector('#next b').textContent=d.next;});
+send('hello');
+var hi=setInterval(function(){if(got){clearInterval(hi);return}send('hello')},300);
+<\/script></body></html>`;
+  function openPresenter() {
+    if (Deck.presenter && !Deck.presenter.closed) { Deck.presenter.focus(); return; }
+    const url = URL.createObjectURL(new Blob([PRESENTER_HTML], { type: 'text/html' }));
+    Deck.presenter = window.open(url, 'deck-presenter', 'width=980,height=760');
+    if (!Deck.presenter) { toast('Allow pop-ups for this file to open the presenter view'); return; }
+    [300, 900, 2000].forEach(ms => setTimeout(syncPresenter, ms));
+  }
+  Deck.openPresenter = openPresenter;
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (!d || !d.deckCmd) return;
+    if (d.deckCmd === 'next') Deck.next();
+    else if (d.deckCmd === 'prev') Deck.prev();
+    else if (d.deckCmd === 'blackout') toggleBlackout();
+    else if (d.deckCmd === 'hello') syncPresenter();
+  });
+
+
+  /* ---------- fit check: does every element stay on the slide, clear of the footer? ---------- */
+  const nextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  async function fitReport() {
+    const back = Deck.idx, backStep = Deck.step, out = [];
+    for (let i = 0; i < Deck.slides.length; i++) {
+      go(i, { built: true });
+      await nextFrame();
+      const s = Deck.slides[i], sr = s.getBoundingClientRect(), k = Deck.scale || 1;
+      const foot = s.querySelector('.foot');
+      const floor = foot && foot.textContent.trim() ? (foot.getBoundingClientRect().top - sr.top) / k - 8 : 1080 - 40;
+      const problems = [];
+      s.querySelectorAll('*').forEach(el => {
+        if (el.closest('.notes, .foot, .glow') || (el.closest('svg') && el.tagName.toLowerCase() !== 'svg')) return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const top = (r.top - sr.top) / k, bottom = (r.bottom - sr.top) / k, left = (r.left - sr.left) / k, right = (r.right - sr.left) / k;
+        let why = '';
+        if (right > 1920 - 40) why = 'runs off the right edge by ' + Math.round(right - 1880) + ' px';
+        else if (left < 40) why = 'runs off the left edge';
+        else if (bottom > floor && top < floor + 200) why = (foot ? 'runs into the footer by ' : 'runs off the bottom by ') + Math.round(bottom - floor) + ' px';
+        else if (bottom > 1080) why = 'runs off the bottom';
+        if (why && !problems.some(p => p.el.contains(el))) problems.push({ el, why });
+      });
+      out.push({ slide: i + 1, id: s.id, title: s.dataset.title || s.id,
+        problems: problems.map(p => ({ what: (p.el.textContent || p.el.tagName).trim().replace(/\s+/g, ' ').slice(0, 60), why: p.why })) });
+    }
+    go(back, { built: false });
+    while (Deck.step < backStep) Deck.next();
+    return out;
+  }
+  Deck.fitReport = fitReport;
+  async function showFitReport() {
+    const box = document.getElementById('fitreport');
+    if (box.classList.contains('on')) { box.classList.remove('on'); return; }
+    box.textContent = 'Checking every slide...';
+    box.classList.add('on');
+    const rep = await fitReport();
+    const bad = rep.filter(r => r.problems.length);
+    box.textContent = '';
+    const h = document.createElement('b');
+    h.textContent = bad.length ? bad.length + ' of ' + rep.length + ' slides need a fix' : 'All ' + rep.length + ' slides fit';
+    box.appendChild(h);
+    box.appendChild(document.createTextNode('\n' + (bad.length ? bad.map(r => 'Slide ' + r.slide + ' (' + r.id + '): ' + r.problems.map(p => '"' + p.what + '" ' + p.why).join('; ')).join('\n') : 'Nothing runs off a slide or into its footer.') + '\n\nPress O to close.'));
+    document.title = (bad.length ? 'FIT FAIL ' + bad.map(r => r.slide).join(',') : 'FIT OK') + ' | ' + document.title.replace(/^FIT [^|]*\| /, '');
+  }
+  Deck.showFitReport = showFitReport;
+
+  /* ---------- overlays ---------- */
+  let toastTimer = 0;
+  function toast(msg, ms) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('on'), ms || 4000);
+  }
+  Deck.toast = toast;
+  function toggleBlackout() { document.getElementById('blackout').classList.toggle('on'); }
+  function toggleHelp() { document.getElementById('help').classList.toggle('on'); }
+  function fullscreen() {
+    if (!document.fullscreenElement) { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }
+    else document.exitFullscreen();
+  }
+
+  /* ---------- slide-out navigation panel ---------- */
+  function updateNav() {
+    const nav = document.getElementById('navpanel');
+    if (!nav) return;
+    const first = Deck.idx === 0, last = Deck.idx === Deck.slides.length - 1;
+    nav.querySelectorAll('[data-nav]').forEach(b => {
+      const a = b.dataset.nav;
+      b.disabled = (first && (a === 'home' || a === '-1' || a === '-2')) || (last && (a === 'last' || a === '1' || a === '2')) || (a === 'glossary' && !glossTerms.length);
+    });
+    document.getElementById('navPos').textContent = Deck.idx + 1;
+    document.getElementById('navTotal').textContent = Deck.slides.length;
+    const s = Deck.slides[Deck.idx];
+    document.getElementById('navTitle').textContent = (s && s.dataset.title) || '';
+  }
+  function initNav() {
+    const nav = document.getElementById('navpanel');
+    if (!nav) return;
+    const handle = nav.querySelector('.nav-handle');
+    let closeTimer = 0, idleTimer = 0;
+    const setOpen = on => { nav.classList.toggle('open', on); handle.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    const open = () => { clearTimeout(closeTimer); setOpen(true); };
+    const closeSoon = ms => {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => { if (!nav.classList.contains('pinned') && !nav.matches(':hover')) setOpen(false); }, ms);
+    };
+    document.addEventListener('mousemove', e => {
+      nav.classList.add('awake');
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => nav.classList.remove('awake'), 2500);
+      if (e.clientX <= 16) open();
+    });
+    nav.addEventListener('mouseenter', open);
+    nav.addEventListener('mouseleave', () => closeSoon(700));
+    handle.addEventListener('click', e => {
+      e.stopPropagation();
+      const pin = !nav.classList.contains('pinned');
+      nav.classList.toggle('pinned', pin);
+      setOpen(pin);
+      handle.blur();
+    });
+    nav.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      const a = b.dataset.nav;
+      if (a === 'glossary') openGlossary();
+      else if (a === 'home') { closeGlossary(); go(0); }
+      else if (a === 'last') { closeGlossary(); go(Deck.slides.length - 1); }
+      else { closeGlossary(); Deck.jump(parseInt(a, 10)); }
+      b.blur();
+    }));
+    Deck.toggleNav = function () {
+      const on = !nav.classList.contains('open');
+      nav.classList.toggle('pinned', on);
+      setOpen(on);
+    };
+    Deck.closeNav = function () { nav.classList.remove('pinned'); setOpen(false); };
+  }
+
+  /* ---------- input ---------- */
+  function onKey(e) {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
+    if (tag === 'TEXTAREA' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+    if (glossaryOpen()) {
+      if (e.key === 'Escape' || e.key === 'g' || e.key === 'G' || e.key === 'Backspace') { e.preventDefault(); closeGlossary(); }
+      return;
+    }
+    const inRange = tag === 'INPUT';
+    const slide = Deck.slides[Deck.idx];
+    const h = slide && Deck.hooks[slide.id];
+    if (h && h.key && h.key(e.key, slide)) { e.preventDefault(); return; }
+    if (inRange && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter':
+        e.preventDefault(); Deck.next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace':
+        e.preventDefault(); Deck.prev(); break;
+      case 'Home': go(0); break;
+      case 'End': go(Deck.slides.length - 1); break;
+      case 'n': case 'N': if (Deck.toggleNav) Deck.toggleNav(); break;
+      case 'f': case 'F': fullscreen(); break;
+      case 'p': case 'P': openPresenter(); break;
+      case 'g': case 'G': openGlossary(); break;
+      case 'b': case 'B': case '.': toggleBlackout(); break;
+      case 'o': case 'O': showFitReport(); break;
+      case '?': case 'h': case 'H': toggleHelp(); break;
+      case 'Escape':
+        document.getElementById('help').classList.remove('on');
+        document.getElementById('blackout').classList.remove('on');
+        document.getElementById('fitreport').classList.remove('on');
+        if (Deck.closeNav) Deck.closeNav();
+        break;
+    }
+  }
+  function onClick(e) {
+    if (e.button !== 0) return;
+    if (e.target.closest('button, input, label, a, abbr, .no-advance, #glossary')) return;
+    Deck.next();
+  }
+
+  Deck.init = function () {
+    Deck.slides = Array.from(document.querySelectorAll('#stage > .slide'));
+    const total = Deck.slides.length;
+    Deck.slides.forEach((s, i) => s.querySelectorAll('.pg').forEach(p => { p.textContent = (i + 1) + ' / ' + total; }));
+    buildGlossary();
+    fit();
+    window.addEventListener('resize', fit);
+    document.addEventListener('keydown', onKey);
+    document.getElementById('stage').addEventListener('click', onClick);
+    document.getElementById('stage').addEventListener('contextmenu', e => { if (!glossaryOpen()) { e.preventDefault(); Deck.prev(); } });
+    document.addEventListener('change', e => { if (e.target.tagName === 'INPUT') e.target.blur(); });
+    document.getElementById('glossBack').addEventListener('click', e => { e.stopPropagation(); closeGlossary(); });
+    Object.keys(Deck.hooks).forEach(id => { const h = Deck.hooks[id]; const s = document.getElementById(id); if (h.init && s) h.init(s); });
+    initNav();
+    const fitNow = location.hash === '#fit';
+    const n = parseInt((location.hash || '').replace('#', ''), 10);
+    go(n >= 1 && n <= total ? n - 1 : 0);
+    window.addEventListener('hashchange', () => {
+      const k = parseInt((location.hash || '').replace('#', ''), 10);
+      if (k >= 1 && k <= Deck.slides.length && k - 1 !== Deck.idx) go(k - 1);
+    });
+    if (fitNow) setTimeout(showFitReport, 600);
+    else setTimeout(() => toast('Click or → to advance · N navigation · P presenter view · G glossary · ? help', 5000), 900);
+  };
+  document.addEventListener('DOMContentLoaded', () => Deck.init());
+})();
+</script>
+<script id="deck-hooks">
+/*DECK-HOOKS*/
+</script>
+</body>
+</html>

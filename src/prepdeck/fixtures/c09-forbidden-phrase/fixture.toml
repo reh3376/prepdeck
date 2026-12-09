@@ -1,0 +1,8 @@
+expect = "BLD-C09"
+severity = "warning"
+note = "a forbidden phrase in a map part"
+[append]
+"book.toml" = """
+[lint]
+forbidden = ["synergy"]
+"""

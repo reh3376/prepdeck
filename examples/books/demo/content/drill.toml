@@ -1,0 +1,20 @@
+# Questions they may ask. answer is Markdown; ::: guard blocks are private notes.
+[[card]]
+category = "Plan"
+question = "Why should we start now rather than next quarter?"
+answer = """
+::: say
+“Because the first step is small and tells us within a month whether the rest is worth doing.”
+:::
+"""
+
+[[card]]
+category = "Objection"
+question = "What does it cost?"
+answer = """
+Offer to follow up in writing.
+
+::: guard
+**Hold:** no numbers on the call.
+:::
+"""

@@ -1,0 +1,48 @@
+# Acronyms and terms used in this book. Every acronym needs `full`; plain terms need a `definition`.
+# The book shows `full` when you hover a dotted acronym, and lists every entry on the Glossary page.
+
+[[term]]
+term = "ERP"
+full = "Enterprise resource planning"
+definition = "The company-wide system for orders, inventory, purchasing and finance."
+
+[[term]]
+term = "MES"
+full = "Manufacturing execution system"
+definition = "Software that runs production on the floor: work orders, genealogy, labour and quality records."
+
+[[term]]
+term = "OEE"
+full = "Overall equipment effectiveness"
+definition = "Availability × performance × quality: the share of planned time a line makes good product at full speed."
+
+[[term]]
+term = "PLC"
+full = "Programmable logic controller"
+definition = "The industrial computer that runs a machine's or a line's control logic."
+
+[[term]]
+term = "Q4"
+full = "Fourth quarter"
+definition = "October to December."
+
+[[term]]
+term = "SMED"
+full = "Single-minute exchange of die"
+definition = "A method for cutting changeover time by moving setup work outside the stop."
+
+[[term]]
+term = "VP"
+full = "Vice president"
+
+[[term]]
+term = "Baseline"
+definition = "The measured starting point a pilot is judged against, taken before anything changes."
+
+[[term]]
+term = "Changeover"
+definition = "Switching a line from one product to the next; the line makes nothing while it happens."
+
+[[term]]
+term = "Historian"
+definition = "A time-series store of process tags (temperatures, speeds, states) kept for trending and analysis."

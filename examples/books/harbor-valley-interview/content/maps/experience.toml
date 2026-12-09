@@ -1,0 +1,48 @@
+id = "experience"
+label = "Experience"
+order = 1
+title = "Where my experience meets the role"
+subtitle = "Eleven years in four areas. Select any part to open it."
+summary = "Four areas of experience, mapped to the role"
+layout = "columns"
+sources = "Source: my own project records, 2015 to 2026."
+
+[[columns]]
+heading = "Plants I have run"
+description = "Two food plants, both 24/7"
+width = 1
+grid = 1
+parts = [
+  { part = "experience-plants", label = "Scale", title = "Two plants", text = "Chilled and ambient, 600 people" },
+  { part = "experience-safety", label = "Safety", title = "Safety first", text = "How systems work starts with lockout" },
+]
+
+[[columns]]
+heading = "Systems I have built"
+description = "Controls to data, one standard at a time"
+width = 2
+grid = 2
+parts = [
+  { part = "experience-controls", label = "Controls", title = "PLC standards", text = "One program structure across lines" },
+  { part = "experience-data", label = "Data", title = "One historian", text = "18,400 tags on one model" },
+  { part = "experience-mes", label = "MES", title = "MES rollout", text = "What a late go-live taught me" },
+  { part = "experience-quality", label = "Quality", title = "Quality data", text = "Checks recorded at the line" },
+]
+
+[[columns]]
+heading = "People"
+description = "Teams that stay"
+width = 1
+grid = 1
+parts = [
+  { part = "experience-team", label = "Team", title = "Five leads", text = "Hired from the floor first" },
+]
+
+[[columns]]
+heading = "Results"
+description = "Numbers the plants kept"
+width = 1
+grid = 1
+parts = [
+  { part = "experience-results", label = "Results", title = "What moved", text = "Changeover, downtime, OEE" },
+]

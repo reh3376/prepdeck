@@ -1,0 +1,99 @@
+[[card]]
+category = "Pilot"
+question = "Why line 2 and not the whole plant?"
+answer = """
+Line 2 has the most hydraulic stops and the best log; a small pilot gives a clear answer in twelve weeks.
+"""
+
+[[card]]
+category = "Pilot"
+question = "What happens if the pilot finds nothing?"
+answer = """
+We say so at week twelve, remove the kit in one shift and hand over the data.
+"""
+
+[[card]]
+category = "Pilot"
+question = "How much of my team's time does it take?"
+answer = """
+Two hours a week for Tomas's team: one review, one walk to check flagged parts.
+"""
+
+[[card]]
+category = "Data"
+question = "Who owns the data?"
+answer = """
+Northwind does. We hold a copy only to run the models during the pilot.
+"""
+
+[[card]]
+category = "Data"
+question = "Can it work with our old PLCs?"
+answer = """
+Yes. The sensors do not touch the PLC program; we read counters only if Lena agrees.
+"""
+
+[[card]]
+category = "Data"
+question = "How do you know the warnings are right?"
+answer = """
+We count them against the maintenance log: the hit rate on the pilot map.
+"""
+
+[[card]]
+category = "Cost"
+question = "What does the pilot cost?"
+answer = """
+::: say
+“A fixed fee for the twelve weeks; I'll send the written quote this week.”
+:::
+
+::: guard
+**Hold:** list $68,000, floor $54,000. Add a sensor kit before discounting.
+:::
+"""
+
+[[card]]
+category = "Cost"
+question = "What would the whole plant cost?"
+answer = """
+::: say
+“That depends on what the pilot shows; we price each stage when we reach it.”
+:::
+
+::: guard
+**Never:** give a full-plant number today.
+:::
+"""
+
+[[card]]
+category = "Cost"
+question = "How fast does it pay back?"
+answer = """
+On our conservative case, a third of the hydraulic hours avoided pays the pilot fee in under two months.
+"""
+
+[[card]]
+category = "Objection"
+question = "We tried a monitoring project in 2022 and it went nowhere."
+answer = """
+Ask what went wrong. Then: one line, one measure, a decision date, and the right to walk away.
+"""
+
+[[card]]
+category = "Objection"
+question = "Our IT team cannot support another system."
+answer = """
+The kit runs on its own segment and we support it during the pilot; Lena's team reviews but does not run it.
+"""
+
+[[card]]
+category = "Objection"
+question = "Why not wait until next year's budget?"
+answer = """
+The January shutdown is the cheapest install window; the next one is in July.
+
+::: guard
+**Hold:** our install team is not free before January 8.
+:::
+"""

@@ -1,0 +1,2 @@
+expect = "BLD-C01"
+note = "a section id with characters outside [A-Za-z0-9-]"

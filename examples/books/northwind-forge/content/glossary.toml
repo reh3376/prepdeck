@@ -1,0 +1,42 @@
+# Acronyms and terms used in this book. Every acronym needs `full`; plain terms need a `definition`.
+
+[[term]]
+term = "COO"
+full = "Chief operating officer"
+
+[[term]]
+term = "HDMI"
+full = "High-Definition Multimedia Interface"
+definition = "The video cable standard for the room projector."
+
+[[term]]
+term = "IT"
+full = "Information technology"
+definition = "The team that owns the plant network, accounts and support."
+
+[[term]]
+term = "MTBF"
+full = "Mean time between failures"
+definition = "Average running time between unplanned stops; higher is better."
+
+[[term]]
+term = "MTTR"
+full = "Mean time to repair"
+definition = "Average time from a stop to running again; lower is better."
+
+[[term]]
+term = "PLC"
+full = "Programmable logic controller"
+definition = "The industrial computer that runs each press line's control logic."
+
+[[term]]
+term = "Downtime"
+definition = "Time a line is scheduled to run but does not; unplanned downtime is the part nobody saw coming."
+
+[[term]]
+term = "Early warning"
+definition = "An alert at least four hours before a stop, early enough to plan the repair."
+
+[[term]]
+term = "Press line"
+definition = "A row of forging presses fed in sequence; Hamilton has four."

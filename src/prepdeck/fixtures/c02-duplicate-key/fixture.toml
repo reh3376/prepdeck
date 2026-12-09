@@ -1,0 +1,3 @@
+expect = "BLD-C02"
+note = "another book in books/ uses the same storage key"
+twin_key = true

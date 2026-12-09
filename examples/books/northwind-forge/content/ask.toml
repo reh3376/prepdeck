@@ -1,0 +1,30 @@
+title = "Questions to ask Northwind"
+
+[[group]]
+title = "Decision"
+questions = [
+  "Who else needs to agree before a pilot can start?",
+  "What would you need to see at week twelve to go further?",
+]
+
+[[group]]
+title = "Maintenance"
+questions = [
+  "How does your team hear about a stop at night today?",
+  "Which stops cost you the most, beyond hours lost?",
+  "What happened with the 2022 monitoring project?",
+]
+
+[[group]]
+title = "IT and network"
+questions = [
+  "What must a device meet to join a plant network segment?",
+  "Who reviews a new outbound connection?",
+]
+
+[[group]]
+title = "Timing"
+questions = [
+  "Is the January shutdown fixed?",
+  "Are there other projects competing for the same window?",
+]

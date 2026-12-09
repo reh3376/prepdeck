@@ -1,0 +1,91 @@
+[[card]]
+category = "Background"
+question = "Walk us through your career in two minutes."
+answer = """
+::: say
+“Eleven years in two plants: controls first, then data, then the team that runs both.”
+:::
+Land the three threads: line first, measure before change, teams that stay.
+"""
+
+[[card]]
+category = "Background"
+question = "Why are you leaving your current role?"
+answer = """
+::: say
+“I want three plants on one standard; that work doesn't exist where I am.”
+:::
+
+::: guard
+**Never:** mention the reorganisation or my manager.
+:::
+"""
+
+[[card]]
+category = "Background"
+question = "What is the project you are proudest of?"
+answer = """
+Story A: the line 3 changeover. 94 minutes down to 41, and the crew presented it.
+"""
+
+[[card]]
+category = "Technical"
+question = "How would you merge two historians without losing data?"
+answer = """
+Agree the tag model first, migrate one line at a time, run both in parallel for a month. See Story B.
+"""
+
+[[card]]
+category = "Technical"
+question = "How do you decide between standardising on one control platform or living with two?"
+answer = """
+Cost of change against cost of two skill sets. Standardise the program structure first; the platform can follow at end of life.
+"""
+
+[[card]]
+category = "Technical"
+question = "How do you measure OEE so three plants agree?"
+answer = """
+::: formula
+OEE = Availability × Performance × Quality
+:::
+Same planned time, same ideal rates, same reject rules, written down and signed by each plant.
+"""
+
+[[card]]
+category = "Leadership"
+question = "Tell us about a project that went wrong."
+answer = """
+Story C: the late MES rollout, and the reset plan we still use.
+
+::: guard
+**Hold:** the vendor dispute.
+:::
+"""
+
+[[card]]
+category = "Leadership"
+question = "How would you win over a plant that does not want a central standard?"
+answer = """
+Start there with listening, let them write part of the standard, pilot somewhere else first.
+"""
+
+[[card]]
+category = "Curveball"
+question = "What would you do in your first week?"
+answer = """
+Walk every line at Riverbend on all three shifts, and meet each plant systems lead one to one.
+"""
+
+[[card]]
+category = "Curveball"
+question = "What salary are you looking for?"
+answer = """
+::: say
+“I'd like to understand the full scope first; I'm confident we can agree.”
+:::
+
+::: guard
+**Hold:** my number until they give a range.
+:::
+"""

@@ -1,0 +1,3 @@
+expect = "BLD-C03"
+note = "a map slot names a part that does not exist"
+remove = ["content/parts/plan-scope.md"]

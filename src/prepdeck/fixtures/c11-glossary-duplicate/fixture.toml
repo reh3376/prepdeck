@@ -1,0 +1,8 @@
+expect = "BLD-C11"
+note = "the same glossary term twice"
+[append]
+"content/glossary.toml" = """
+[[term]]
+term = "KPI"
+full = "Key performance indicator"
+"""

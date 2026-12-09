@@ -1,0 +1,8 @@
+expect = "BLD-C08"
+note = "an ask group with no questions"
+[append]
+"content/ask.toml" = """
+[[group]]
+title = "Empty"
+questions = []
+"""

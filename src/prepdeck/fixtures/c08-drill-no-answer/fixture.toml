@@ -1,0 +1,8 @@
+expect = "BLD-C08"
+note = "a drill card without an answer"
+[append]
+"content/drill.toml" = """
+[[card]]
+category = "Plan"
+question = "No answer here?"
+"""

@@ -1,0 +1,2 @@
+expect = "BLD-C01"
+note = "two sections share an id"

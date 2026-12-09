@@ -1,0 +1,8 @@
+expect = "BLD-C04"
+note = "sidebar links must be https"
+[append]
+"book.toml" = """
+[[links]]
+label = "Plain http"
+href = "http://example.com"
+"""

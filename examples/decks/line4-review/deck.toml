@@ -1,0 +1,22 @@
+slug = "line4-review"
+title = "Line 4 Turnaround"
+subtitle = "Quarterly operations review, Lakeshore plant"
+presenters = ["Dana Ruiz", "Sam Okafor"]
+date = "December 2026"
+default_theme = "dark"      # light, dark or accent; each slide can set its own `theme`
+page_numbers = true
+# deliver_to = "~/Documents/decks"   # pack copies the zip here
+# css = ["deck.css"]                 # extra styles, inside this folder
+
+[theme]
+preset = "oak"              # oak (amber on charred oak) or slate (teal on slate)
+# accent = "#FFB020"        # override any colour: ink, paper, accent, accent_text, second, accent_bg, serif, sans ...
+
+# [fonts]
+# css = "~/fonts/eb-garamond-inter/fonts.css"   # an offline fonts.css with data: URIs
+# license = "~/fonts/eb-garamond-inter/OFL.txt"
+
+[lint]
+forbidden = ["synergy", "game-changer"]
+dashes = "warn"             # em and spaced en dashes: warn, error or off
+glossary_ignore = []

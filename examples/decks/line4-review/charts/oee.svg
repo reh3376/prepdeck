@@ -1,0 +1,19 @@
+<svg viewBox="0 0 1080 560" width="1080" height="560" role="img" aria-label="Line chart: OEE 52% in January rising to 71% in June">
+  <g class="sf" style="--d:150" stroke="#5B4F43" stroke-width="2">
+    <line x1="100" y1="480" x2="1040" y2="480"/><line x1="100" y1="330" x2="1040" y2="330"/><line x1="100" y1="180" x2="1040" y2="180"/>
+  </g>
+  <g class="sf" style="--d:150" font-size="28" fill="#DDD1BE" text-anchor="end">
+    <text x="84" y="490">50%</text><text x="84" y="340">60%</text><text x="84" y="190">70%</text>
+  </g>
+  <g class="sf" style="--d:150" font-size="28" fill="#DDD1BE" text-anchor="middle">
+    <text x="150" y="530">Jan</text><text x="330" y="530">Feb</text><text x="510" y="530">Mar</text>
+    <text x="690" y="530">Apr</text><text x="870" y="530">May</text><text x="1010" y="530">Jun</text>
+  </g>
+  <path class="draw" style="--d:500" pathLength="1" d="M150 450 L330 405 L510 330 L690 255 L870 210 L1010 165" fill="none" stroke="#FFB020" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#FFB020" stroke="#12100D" stroke-width="5">
+    <circle class="pt" style="--d:550" cx="150" cy="450" r="13"/><circle class="pt" style="--d:2250" cx="1010" cy="165" r="13"/>
+  </g>
+  <g font-size="34" font-weight="700" fill="#FBF8F2" text-anchor="middle">
+    <text class="sf" style="--d:650" x="150" y="415">52%</text><text class="sf" style="--d:2300" x="1010" y="130">71%</text>
+  </g>
+</svg>

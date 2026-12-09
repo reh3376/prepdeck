@@ -1,0 +1,48 @@
+# Business meeting prep book (fictional companies and people).
+slug = "northwind-forge"
+key = "northwind-forge"
+brand = "Northwind Forge"
+title = "Northwind Forge · pilot proposal prep book"
+default_theme = "light"
+fun = "none"
+ask_title = "Questions to ask Northwind"
+export_title = "Northwind Forge meeting notes"
+
+[event]
+date = 2026-12-15
+start = "14:30"
+end = "16:00"
+tz = "America/New_York"
+medium = "On site, Northwind Forge, Hamilton plant"
+attendees = ["Priya Raman", "Tomas Eklund", "Lena Okafor"]
+line = "Proposal meeting for a press-line monitoring pilot: three maps to present, the reference behind them, a 12-card drill and a notepad."
+
+[[columns]]
+id = "today"
+title = "Today"
+subtitle = "The meeting itself"
+
+[[columns]]
+id = "them"
+title = "Who they are"
+subtitle = "Northwind Forge and the three people in the room"
+
+[[columns]]
+id = "say"
+title = "What I say"
+subtitle = "The proposal in plain words"
+
+[[columns]]
+id = "guard"
+title = "What I guard"
+subtitle = "Private: pricing, other clients, internal limits"
+
+[reference]
+title = "Reference"
+subtitle = "Data, definitions and the numbers behind the proposal"
+
+[notes]
+speakers = [["priya","Priya"],["tomas","Tomas"],["lena","Lena"],["me","Me"],["other","Other"]]
+
+[lint]
+forbidden = ["guaranteed", "best-in-class", "zero downtime"]

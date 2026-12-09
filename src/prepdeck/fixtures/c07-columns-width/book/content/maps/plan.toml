@@ -1,0 +1,14 @@
+id = "plan"
+label = "Plan"
+title = "Plan"
+layout = "columns"
+
+[[columns]]
+heading = "One"
+width = 2
+parts = [ { part = "plan-why", title = "Why" }, { part = "plan-what", title = "What" } ]
+
+[[columns]]
+heading = "Two"
+width = 2
+parts = [ { part = "plan-how", title = "How" }, { part = "plan-scope", title = "Scope" } ]

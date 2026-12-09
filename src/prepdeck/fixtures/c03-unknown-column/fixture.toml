@@ -1,0 +1,2 @@
+expect = "BLD-C03"
+note = "a section names a column that book.toml does not define"

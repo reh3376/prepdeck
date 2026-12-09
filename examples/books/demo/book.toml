@@ -1,0 +1,54 @@
+# Prep book settings. Build with: uv run runbook.py build demo
+slug = "demo"                # folder name under books/ and dist/
+key = "demo"                  # browser storage prefix; unique among your books (BLD-C02)
+brand = "Demo"              # short name: sidebar, present mode, "<brand> prep book"
+title = "Demo · prep book"  # home heading
+default_theme = "dark"         # "dark" | "light"
+fun = "koi"                    # fun page: "koi" | "none"
+# deliver_to = "~/prepbooks"   # optional: where `pack` copies the zip (or pass --to DIR)
+# ask_title = "Questions to ask them"
+# export_title = "Demo notes"
+
+[event]
+date = 2026-12-04
+start = "13:00"                # 24-hour local time
+end = "14:00"
+tz = "America/New_York"        # IANA zone; US zones show as ET, CT, MT, PT
+medium = "Video call"
+attendees = ["Alex Example", "Sam Sample"]   # also the default Who chips, plus Me and Other
+line = "Everything for the meeting in one place: the map to present, the notes behind it, practice, and a notepad."
+# share_line = "…"             # event line for `share` copies; default: date, time, medium, attendees
+
+# Home board columns, left to right (2 to 5). Sections name one of these ids, or "ref".
+[[columns]]
+id = "today"
+title = "Today"
+subtitle = "The hour itself"
+
+[[columns]]
+id = "say"
+title = "What I say"
+subtitle = "Lines and points to make"
+
+[[columns]]
+id = "guard"
+title = "What I guard"
+subtitle = "Private: never on screen"
+
+[reference]
+title = "Reference"
+subtitle = "Definitions and background"
+
+# [notes]                      # defaults shown
+# types = [["question","Question"],["answer","Answer heard"],["action","Action"],["decision","Decision"],["risk","Risk"]]
+# speakers = [["alex","Alex"],["sam","Sam"],["me","Me"],["other","Other"]]
+
+# [lint]                       # phrases flagged (warning) in maps, parts, ::: say and ::: q blocks
+# forbidden = ["first", "only", "novel"]
+
+# Optional sidebar links (https only):
+# [[links]]
+# label = "Company site"
+# href = "https://example.com"
+
+# Optional story bank: content/stories/*.md with front matter id ("st-…"), label, title, summary, order.

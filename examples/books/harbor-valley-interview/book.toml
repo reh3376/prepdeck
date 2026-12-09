@@ -1,0 +1,52 @@
+# Interview prep book (fictional company and people).
+slug = "harbor-valley-interview"
+key = "harbor-valley"
+brand = "Harbor Valley"
+title = "Harbor Valley · interview prep book"
+default_theme = "dark"
+fun = "koi"
+
+[event]
+date = 2026-12-10
+start = "10:00"
+end = "11:15"
+tz = "America/Chicago"
+medium = "Zoom"
+attendees = ["Dana Whitfield", "Marcus Ortega"]
+line = "Panel interview for Director of Plant Systems: the run of show, my story bank, two maps I can share, drills, and a notepad."
+share_line = "Thu, Dec 10, 2026, 10:00–11:15 AM CT, Zoom. Two pages I may share on screen during the interview."
+
+[[columns]]
+id = "today"
+title = "Today"
+subtitle = "The hour itself"
+
+[[columns]]
+id = "them"
+title = "Who they are"
+subtitle = "Harbor Valley Foods and the panel"
+
+[[columns]]
+id = "say"
+title = "What I say"
+subtitle = "Points to land"
+
+[[columns]]
+id = "guard"
+title = "What I guard"
+subtitle = "Private: never on screen"
+
+[reference]
+title = "Reference"
+subtitle = "Role description, glossary and numbers"
+
+[lint]
+forbidden = ["guarantee", "revolutionary", "world-class"]
+
+[[links]]
+label = "Harbor Valley careers"
+href = "https://example.com/careers"
+
+[[links]]
+label = "Role description"
+href = "https://example.com/careers/director-plant-systems"

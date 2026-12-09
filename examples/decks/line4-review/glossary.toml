@@ -1,0 +1,15 @@
+# Every acronym on a slide needs an entry: hovering shows "OEE = Overall Equipment Effectiveness",
+# and G opens the full glossary during the talk.
+[[term]]
+term = "OEE"
+full = "Overall Equipment Effectiveness"
+definition = "Availability times performance times quality, as a share of planned production time."
+
+[[term]]
+term = "MTBF"
+full = "Mean Time Between Failures"
+
+[[term]]
+term = "SMED"
+full = "Single-Minute Exchange of Die"
+definition = "A method for cutting changeover time by moving work outside the stop."

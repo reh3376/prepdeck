@@ -1,0 +1,45 @@
+id = "plant"
+label = "Plant"
+order = 1
+title = "Hamilton today: what we saw and heard"
+subtitle = "From the plant walk on December 8. Select any part to open it."
+summary = "What we saw on the plant walk, in four columns"
+layout = "columns"
+sources = "Source: plant walk, December 8, 2026, and Northwind's 2025 maintenance log."
+
+[[columns]]
+heading = "The presses"
+description = "Four lines; line 2 is the one that hurts"
+width = 1
+parts = [
+  { part = "plant-lines", label = "Lines", title = "Four press lines", text = "Line 2 runs the heaviest parts" },
+  { part = "plant-line2", label = "Line 2", title = "11 % unplanned downtime", text = "162 hours from hydraulics alone" },
+]
+
+[[columns]]
+heading = "The data you already have"
+description = "More than you think; little of it joined up"
+width = 2
+grid = 2
+parts = [
+  { part = "plant-log", label = "Log", title = "Maintenance log", text = "Five years, every stop" },
+  { part = "plant-plc", label = "PLC", title = "PLC counters", text = "Strokes and cycle times" },
+  { part = "plant-quality", label = "Quality", title = "Inspection records", text = "Scrap by die and shift" },
+  { part = "plant-energy", label = "Energy", title = "Power meters", text = "One per line" },
+]
+
+[[columns]]
+heading = "The gap"
+description = "What nobody can see today"
+width = 1
+parts = [
+  { part = "plant-gap", label = "Gap", title = "No early warning", text = "Stops are explained after they happen" },
+]
+
+[[columns]]
+heading = "Your questions"
+description = "What we heard on the walk"
+width = 1
+parts = [
+  { part = "plant-heard", label = "Heard", title = "Questions from the floor", text = "Will it add work for my team?" },
+]

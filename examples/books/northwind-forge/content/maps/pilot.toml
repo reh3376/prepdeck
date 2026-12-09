@@ -1,0 +1,38 @@
+id = "pilot"
+label = "Pilot"
+order = 2
+title = "The pilot: twelve weeks on press line 2"
+subtitle = "Six steps and four commitments. Select any part to open it."
+summary = "Twelve weeks on line 2, decided on your numbers"
+layout = "sequence"
+sources = "Source: our pilot plan, version 3, December 2026."
+
+[[cascade]]
+label = "OBJECTIVE"
+text = "See press line 2 stops at least four hours before they happen."
+
+[[cascade]]
+label = "HELD TO"
+text = "No change to the PLCs; no extra work for the maintenance team."
+
+[[cascade]]
+label = "THE MEANS"
+text = "Eight sensors, one gateway, one screen in the maintenance office."
+
+[sequence]
+heading = "Twelve weeks"
+description = "Six steps, each with its own owner and finish line"
+parts = [
+  { part = "pilot-scope", label = "1 · Why", title = "Scope", text = "What exactly is in the pilot?" },
+  { part = "pilot-install", label = "2 · What", title = "Install", text = "What goes on the press, and when?" },
+  { part = "pilot-baseline", label = "3 · What", title = "Baseline", text = "What does normal look like?" },
+  { part = "pilot-alerts", label = "4 · How", title = "Alerts", text = "Who sees a warning, and what do they do?" },
+  { part = "pilot-measure", label = "5 · How", title = "Measure", text = "How do we count a warning that worked?" },
+  { part = "pilot-decide", label = "6 · Today", title = "Decide", text = "What happens at week twelve?" },
+]
+supporting = [
+  { part = "pilot-team", label = "Who", title = "Who does what", text = "Your team, our team" },
+  { part = "pilot-security", label = "Held to", title = "Security", text = "Read-only, outbound only" },
+  { part = "pilot-cost", label = "Cost", title = "What it costs you", text = "Time, not just money" },
+  { part = "pilot-exit", label = "Exit", title = "If it does not work", text = "How we leave cleanly" },
+]

@@ -1,0 +1,153 @@
+# prepdeck
+
+prepdeck turns short text files into two kinds of offline documents you present from: **prep books** for an interview or business meeting, and **slide decks** for a talk. Each one builds into a single `index.html` with its fonts inside it, so it opens by double-clicking, works with no network, no install and no account, and can be zipped and handed to anyone.
+
+It is built to be driven by an AI agent through a skill (Claude Code, Claude in the apps, or any agent that can run shell commands), and it works just as well by hand. The engine lives once in this repository and is tested; the skills are short instructions that tell the agent when to use it and how to write the sources. Every build is checked the same way, so the agent never hand-writes hundreds of kilobytes of HTML and nothing goes out unchecked.
+
+## What you get
+
+**A prep book** is a browser board for one event:
+
+- A home page of cards grouped by purpose (today, who they are, what I say, what I guard), with a cockpit card first.
+- Maps you can put on a shared screen in present mode (`P`), with every private card out of reach.
+- A notepad (`N`) that tags each note with where you were and what you had selected, and saves it as a Markdown file.
+- A practice drill, a list of questions to ask, an interview story bank, jump-to search (`/`) and a one-page book view.
+- A glossary: hover any acronym to see it spelled out, or open the full list and jump back.
+- A share copy with every private card, story and note removed.
+
+**A slide deck** is a 1920x1080 stage scaled to the window:
+
+- Click-paced builds, count-up numbers and drawn SVG charts.
+- A presenter window (`P`) with speaker notes, a timer and the next slide.
+- A slide-out navigation panel (`N`), black screen (`B`), glossary (`G`), and `#12` addresses for any slide.
+- A fit check (`O`, or `#fit` in the address) that flags any slide whose text runs off the screen.
+- Print to PDF with every slide fully built, and an audience copy with the speaker notes removed.
+- Custom interactive slides through an `html` layout with a small hook script.
+
+## How it works
+
+You write sources, prepdeck does the rest:
+
+```
+books/<slug>/        prep book: book.toml, then Markdown cards, map parts, stories, drill, glossary
+decks/<slug>/        slide deck: deck.toml, glossary.toml, one Markdown file per slide
+        |
+        |  prepdeck check   validates every source file and names the file and line of each problem
+        |  prepdeck build   compiles to dist/<slug>/index.html with fonts as data URIs
+        |  prepdeck test    runs the behaviour checks in jsdom (about 250 for a book, 42 for a deck)
+        |  prepdeck pack    builds, tests, zips with today's date and prints the SHA-256
+        v
+dist/<slug>_<YYYY-MM-DD>.zip
+```
+
+The page engines are plain HTML, CSS and JavaScript in `src/prepdeck/template/`. The builder is a Python CLI that depends only on `markdown-it-py`. A prep book also ships a small optional `serve.py` (standard library only, listens on 127.0.0.1) so notes land on disk.
+
+## Install the CLI
+
+prepdeck needs [uv](https://docs.astral.sh/uv/) (which brings Python 3.12 or newer).
+
+```bash
+uv tool install git+https://github.com/reh3376/prepdeck
+prepdeck --help
+```
+
+To run it once without installing: `uvx --from git+https://github.com/reh3376/prepdeck prepdeck --help`. To update later: `uv tool upgrade prepdeck`.
+
+The tests that drive the page need Node.js 18 or newer and jsdom, installed once in a folder you choose:
+
+```bash
+mkdir -p ~/tools && cd ~/tools && npm install jsdom@26
+export PREPDECK_NODE_MODULES=~/tools/node_modules     # add to your shell profile
+```
+
+## Pick a workspace
+
+prepdeck works in a workspace folder that holds `books/`, `decks/` and `dist/`. It uses `--root`, else `$PREPDECK_HOME`, else the current folder.
+
+```bash
+mkdir -p ~/prepdeck && export PREPDECK_HOME=~/prepdeck   # add to your shell profile
+prepdeck new acme-review                # a prep book that builds as is
+prepdeck new q3-talk --deck             # a deck with one example of every layout
+prepdeck serve acme-review              # build it and open it in your browser
+```
+
+The scaffolds are commented and build with no edits; they are the quickest format reference.
+
+## Add it to your agent as a skill
+
+The two skills live in `skills/`:
+
+- `skills/prepdeck-book/`: meeting and interview prep books.
+- `skills/prepdeck-deck/`: presentations.
+
+Each is one `SKILL.md`. They call the `prepdeck` CLI, so install the CLI first (above). Then add the skills to the agent you use.
+
+**Claude Code, for all your projects.** Copy the skill folders into your personal skills folder:
+
+```bash
+git clone https://github.com/reh3376/prepdeck ~/src/prepdeck
+mkdir -p ~/.claude/skills
+cp -R ~/src/prepdeck/skills/prepdeck-book ~/src/prepdeck/skills/prepdeck-deck ~/.claude/skills/
+```
+
+Use `ln -s` instead of `cp -R` if you want `git pull` to update them.
+
+**Claude Code, for one repository.** Copy the same folders into that repository's `.claude/skills/` and commit them, so everyone who clones it gets them.
+
+**Claude in the apps (claude.ai, desktop, mobile).** Zip each skill folder (`cd skills && zip -r prepdeck-book.zip prepdeck-book`) and upload the zip in the Skills section of your Claude settings. The skill is then available in your Claude sessions. In the apps the agent needs a shell that can reach GitHub to run `prepdeck`; where it has none, it can still write the sources for you to build on your own computer.
+
+**Any other agent.** Anything that can run shell commands can use prepdeck: install the CLI, point the agent at the `SKILL.md` files as instructions, and set `PREPDECK_HOME`.
+
+Then ask for what you want in plain words, for example "build me a prep book for Thursday's call with Acme" or "turn this memo into a 12-minute deck".
+
+## Examples
+
+`examples/` is a workspace of fictional samples (made-up companies and people):
+
+| Slug | What it shows |
+|---|---|
+| `books/northwind-forge` | a business meeting: three maps to present, objections, a 12-card drill |
+| `books/harbor-valley-interview` | an interview: run of show, story bank, two maps, drills |
+| `books/demo` | the scaffold a new book starts from |
+| `decks/line4-review` | a deck that uses every layout, including an interactive `html` slide |
+
+```bash
+prepdeck --root examples serve line4-review
+```
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `new <slug>` | scaffold `books/<slug>/`; add `--deck` for `decks/<slug>/` |
+| `check <slug>` | validate the sources (prep books BLD-C01 to C12, decks DCK-C01 to C11) |
+| `build <slug>` | check, then compile to `dist/<slug>/` |
+| `serve <slug>` | build, then open it served locally |
+| `test <slug>` | build, then run the server tests and the jsdom behaviour checks |
+| `pack <slug>` | build, test, zip with today's date and print the SHA-256; `--to DIR` copies it |
+| `share <slug>` | write `dist/<slug>-share/`: private material (books) or speaker notes (decks) removed |
+| `selftest` | check the builder itself: checker fixtures and build determinism |
+
+`prepdeck <command> --help` lists every option.
+
+## Fonts and themes
+
+Books and decks ship with IBM Plex Sans and Mono (SIL Open Font License, see `src/prepdeck/template/OFL.txt`). A deck can use other fonts by pointing `[fonts]` in `deck.toml` at an offline `fonts.css` with data URIs and its license file. Decks have two theme presets, `oak` (amber on dark oak) and `slate` (teal on slate), and any colour can be overridden in `[theme]`. A `template/` folder in your workspace overrides the built-in template if you want to change the engine itself.
+
+## Develop
+
+```bash
+git clone https://github.com/reh3376/prepdeck && cd prepdeck
+uv sync
+uv run ruff check && uv run ruff format --check
+uv run pytest                                   # checker fixtures, determinism, every example builds
+uv run prepdeck --root examples test line4-review --node-modules ~/tools/node_modules
+```
+
+CI runs all of these, plus the jsdom suites on every example, on each pull request. `main` is protected: changes land through pull requests that pass CI.
+
+## Limits
+
+- The tests run in jsdom, which has no layout engine. How a page looks (overflow, tooltips, breakpoints, contrast) is only seen in a real browser, which is what the deck fit check (`O`) is for.
+- Chrome is the browser it is checked in. Edge, Firefox and Safari should work but have not been checked.
+- `test --browser` can run the same checks in Chromium through Playwright when it is importable; that path has not yet been run in CI.

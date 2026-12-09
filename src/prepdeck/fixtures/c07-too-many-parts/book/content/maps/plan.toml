@@ -1,0 +1,11 @@
+id = "plan"
+label = "Plan"
+title = "Plan"
+layout = "sequence"
+
+[sequence]
+parts = [
+  { part = "plan-why", title = "1" }, { part = "plan-what", title = "2" }, { part = "plan-how", title = "3" },
+  { part = "plan-scope", title = "4" }, { part = "plan-a", title = "5" }, { part = "plan-b", title = "6" },
+  { part = "plan-c", title = "7" }, { part = "plan-d", title = "8" }, { part = "plan-e", title = "9" },
+]

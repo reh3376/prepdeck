@@ -1,0 +1,3 @@
+expect = "BLD-C12"
+severity = "warning"
+note = "an acronym in a map part that the glossary does not explain"

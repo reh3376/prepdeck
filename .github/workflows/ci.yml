@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install
+        run: uv sync --locked
+      - name: Lint
+        run: |
+          uv run ruff check
+          uv run ruff format --check
+      - name: Unit tests (checker fixtures, determinism, every example builds)
+        run: uv run pytest -q
+      - name: Install jsdom
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools" && npm install --no-audit --no-fund jsdom@26
+      - name: Behaviour tests on every example (jsdom)
+        env:
+          PREPDECK_NODE_MODULES: ${{ runner.temp }}/tools/node_modules
+        run: |
+          for slug in demo harbor-valley-interview northwind-forge line4-review; do
+            uv run prepdeck --root examples test "$slug"
+          done
+      - name: Installed CLI works outside the repo
+        run: |
+          uv tool install .
+          cd "$RUNNER_TEMP" && prepdeck new ci-book && prepdeck new ci-deck --deck
+          prepdeck check ci-book && prepdeck build ci-deck

@@ -1,0 +1,30 @@
+id = "roadmap"
+label = "Roadmap"
+order = 3
+title = "After the pilot: one line, then the plant"
+subtitle = "Only if week twelve says yes. Select any part to open it."
+summary = "What could follow a successful pilot"
+layout = "sequence"
+sources = "Source: our roadmap draft, December 2026."
+
+[[cascade]]
+label = "IF"
+text = "The pilot meets the week-twelve measure."
+
+[[cascade]]
+label = "THEN"
+text = "Extend line by line, with Tomas's team leading each install."
+
+[sequence]
+heading = "Four stages"
+description = "Each stage starts only when the last one has paid for itself"
+parts = [
+  { part = "roadmap-line2", label = "1 · Keep", title = "Keep line 2", text = "Make the pilot permanent" },
+  { part = "roadmap-lines", label = "2 · Extend", title = "Lines 1, 3 and 4", text = "One line a quarter" },
+  { part = "roadmap-furnace", label = "3 · Extend", title = "Heat treat", text = "Furnace temperature drift" },
+  { part = "roadmap-own", label = "4 · Own", title = "Your team owns it", text = "Training and handover" },
+]
+supporting = [
+  { part = "roadmap-budget", label = "Budget", title = "Paid from savings", text = "Each stage funds the next" },
+  { part = "roadmap-risks", label = "Risks", title = "What could stop it", text = "Network, people, priorities" },
+]

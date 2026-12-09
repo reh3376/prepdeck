@@ -1,0 +1,33 @@
+# A map is a page meant for screen sharing. layout = "sequence" or "columns".
+id = "plan"                    # lowercase letters only
+label = "Plan"                 # map tab and sidebar link
+order = 1
+title = "The plan in three steps"
+subtitle = "Select any part to open it."
+summary = "Why, what and how, in three parts"   # one line on the home quick card
+layout = "sequence"
+sources = "Source: our own notes, prepared for this meeting."
+
+[[cascade]]                    # 0 to 3 labelled statements across the top
+label = "GOAL"
+text = "Agree a first step both sides can deliver."
+
+[sequence]
+heading = "The steps"
+description = "Three parts, each answering one question"
+parts = [                      # 1 to 8 numbered cards
+  { part = "plan-why", label = "1 · Why", title = "Why now", text = "What problem are we solving?" },
+  { part = "plan-what", label = "2 · What", title = "What we propose", text = "What would we do first?" },
+  { part = "plan-how", label = "3 · How", title = "How it runs", text = "Who does what, and when?" },
+]
+supporting = [                 # 0 to 4 supporting cards
+  { part = "plan-scope", label = "Boundaries", title = "What is out of scope", text = "What we will not do" },
+]
+
+# columns layout instead (total width 5, 1 to 4 columns):
+# [[columns]]
+# heading = "Our platform"
+# description = "…"
+# width = 2                    # 1 or 2
+# grid = 2                     # cards per row: 1 or 2
+# parts = [ { part = "plan-x", label = "On site", title = "…", text = "…" } ]

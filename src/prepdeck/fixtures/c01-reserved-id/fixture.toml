@@ -1,0 +1,2 @@
+expect = "BLD-C01"
+note = "a section uses a reserved route name"

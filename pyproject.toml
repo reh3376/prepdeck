@@ -1,0 +1,29 @@
+[project]
+name = "prepdeck"
+version = "0.1.0"
+description = "Build offline prep books and slide decks from Markdown and TOML: one index.html that runs in any browser"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["markdown-it-py>=3"]
+
+[project.scripts]
+prepdeck = "prepdeck.cli:main"
+
+[project.urls]
+Repository = "https://github.com/reh3376/prepdeck"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/prepdeck"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
