@@ -1,0 +1,88 @@
+name: Release
+
+# Publishes a GitHub release for the version in pyproject.toml, after CI passes on main.
+# It runs on every green CI run on main and does nothing when the tag for that version
+# already exists, so a release happens exactly once: when a merged pull request first
+# brings a new version to main. The release notes are that version's CHANGELOG.md entry.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Read the version and check it matches everywhere
+        id: version
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, re, sys, tomllib
+          py = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          plugin = json.load(open(".claude-plugin/plugin.json"))["version"]
+          init = re.search(r'__version__\s*=\s*"([^"]+)"', open("src/prepdeck/__init__.py").read()).group(1)
+          if not (py == plugin == init):
+              sys.exit(f"versions differ: pyproject {py}, plugin.json {plugin}, __init__ {init}")
+          print(f"version={py}")
+          print(f"tag=v{py}")
+          PY
+
+      - name: Skip if this version is already tagged
+        id: exists
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "Tag $TAG already exists; nothing to release."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Take the release notes from CHANGELOG.md
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          version = os.environ["VERSION"]
+          lines = open("CHANGELOG.md", encoding="utf-8").read().splitlines()
+          start = next((i for i, l in enumerate(lines) if l.startswith(f"## [{version}]")), None)
+          if start is None:
+              sys.exit(f"CHANGELOG.md has no '## [{version}]' entry")
+          end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## [")), len(lines))
+          notes = "\n".join(lines[start + 1:end]).strip()
+          if not notes:
+              sys.exit(f"the CHANGELOG.md entry for {version} is empty")
+          open(os.environ["RUNNER_TEMP"] + "/notes.md", "w", encoding="utf-8").write(notes + "\n")
+          PY
+
+      - name: Tag and publish the release
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$SHA" \
+            --title "prepdeck $TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md"
