@@ -82,15 +82,7 @@ The two skills live in `skills/`:
 
 Each is one `SKILL.md`. They call the `prepdeck` CLI, so install the CLI first (above). Then add the skills to the agent you use.
 
-**Claude Code, for all your projects.** Copy the skill folders into your personal skills folder:
-
-```bash
-git clone https://github.com/reh3376/prepdeck ~/src/prepdeck
-mkdir -p ~/.claude/skills
-cp -R ~/src/prepdeck/skills/prepdeck-book ~/src/prepdeck/skills/prepdeck-deck ~/.claude/skills/
-```
-
-Use `ln -s` instead of `cp -R` if you want `git pull` to update them.
+**Claude Code, in every repository.** Install it once globally (next section). Claude then has both skills in every Claude Code session on your computer, whatever folder or repository you start in.
 
 **Claude Code, for one repository.** Copy the same folders into that repository's `.claude/skills/` and commit them, so everyone who clones it gets them.
 
@@ -99,6 +91,82 @@ Use `ln -s` instead of `cp -R` if you want `git pull` to update them.
 **Any other agent.** Anything that can run shell commands can use prepdeck: install the CLI, point the agent at the `SKILL.md` files as instructions, and set `PREPDECK_HOME`.
 
 Then ask for what you want in plain words, for example "build me a prep book for Thursday's call with Acme" or "turn this memo into a 12-minute deck".
+
+## Install globally for Claude Code
+
+This makes prepdeck available to Claude in every Claude Code session on your computer, in any repository or none. Skills in `~/.claude/skills/` are personal skills: Claude Code loads them in every session, alongside any skills a project brings. Four steps, about five minutes. The commands are for macOS or Linux with [uv](https://docs.astral.sh/uv/), Node.js 18+ and git installed.
+
+**1. Install the CLI** so `prepdeck` is on your PATH everywhere:
+
+```bash
+uv tool install git+https://github.com/reh3376/prepdeck
+uv tool update-shell        # adds uv's tool folder (~/.local/bin) to your PATH, if it isn't already
+```
+
+Open a new terminal and run `prepdeck --help` to confirm.
+
+**2. Choose a workspace and install jsdom.** prepdeck keeps every book and deck in one workspace folder, and needs jsdom for its tests:
+
+```bash
+mkdir -p ~/prepdeck ~/tools
+cd ~/tools && npm install jsdom@26
+```
+
+Tell every Claude Code session where they are by adding an `env` block to `~/.claude/settings.json` (use full paths, and merge it into the file if it already exists):
+
+```json
+{
+  "env": {
+    "PREPDECK_HOME": "/Users/you/prepdeck",
+    "PREPDECK_NODE_MODULES": "/Users/you/tools/node_modules"
+  }
+}
+```
+
+To use prepdeck yourself in a terminal too, add the same two variables to `~/.zshrc` (or `~/.bashrc`): `export PREPDECK_HOME=~/prepdeck` and `export PREPDECK_NODE_MODULES=~/tools/node_modules`.
+
+**3. Add the skills.** Clone the repository and link both skill folders into your personal skills folder, so a `git pull` updates them:
+
+```bash
+git clone https://github.com/reh3376/prepdeck ~/src/prepdeck
+mkdir -p ~/.claude/skills
+ln -s ~/src/prepdeck/skills/prepdeck-book ~/.claude/skills/prepdeck-book
+ln -s ~/src/prepdeck/skills/prepdeck-deck ~/.claude/skills/prepdeck-deck
+```
+
+If you would rather not keep a clone, copy the folders instead (`cp -R` in place of `ln -s`) and copy them again after each update.
+
+**4. Check it works from an unrelated folder:**
+
+```bash
+cd /tmp && claude
+```
+
+Ask "Which skills do you have for prep books and slide decks?" Claude should name `prepdeck-book` and `prepdeck-deck`. You can also call one directly, for example `/prepdeck-deck turn this memo into a 10-minute talk`. Claude Code reads skills when a session starts, so restart any session that was already open.
+
+**Optional: skip the permission prompt.** Claude Code asks before it runs a shell command it hasn't been allowed. To let it run prepdeck without asking each time, add an allow rule to `~/.claude/settings.json`:
+
+```json
+{
+  "permissions": {
+    "allow": ["Bash(prepdeck:*)"]
+  }
+}
+```
+
+**Update** both the CLI and the skills:
+
+```bash
+uv tool upgrade prepdeck
+git -C ~/src/prepdeck pull
+```
+
+**Remove:**
+
+```bash
+uv tool uninstall prepdeck
+rm ~/.claude/skills/prepdeck-book ~/.claude/skills/prepdeck-deck
+```
 
 ## Examples
 
