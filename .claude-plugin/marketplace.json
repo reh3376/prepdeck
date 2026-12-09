@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "prepdeck",
+  "description": "The prepdeck plugin: offline prep books and slide decks for Claude Code.",
+  "owner": {
+    "name": "reh3376",
+    "url": "https://github.com/reh3376"
+  },
+  "plugins": [
+    {
+      "name": "prepdeck",
+      "source": "./",
+      "description": "Offline prep books and slide decks built from Markdown and TOML with the prepdeck CLI."
+    }
+  ]
+}
