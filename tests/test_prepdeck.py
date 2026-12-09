@@ -51,3 +51,19 @@ def test_versions_match():
     py = tomllib.loads((repo / "pyproject.toml").read_text())["project"]["version"]
     plugin = json.loads((repo / ".claude-plugin" / "plugin.json").read_text())["version"]
     assert py == prepdeck.__version__ == plugin
+
+
+def test_changelog_has_current_version():
+    import tomllib
+
+    import prepdeck
+
+    repo = EXAMPLES.parent
+    version = tomllib.loads((repo / "pyproject.toml").read_text())["project"]["version"]
+    assert version == prepdeck.__version__
+    lines = (repo / "CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+    heads = [i for i, line in enumerate(lines) if line.startswith("## [")]
+    start = next((i for i in heads if lines[i].startswith(f"## [{version}] - ")), None)
+    assert start is not None, f"CHANGELOG.md needs a '## [{version}] - YYYY-MM-DD' entry"
+    end = next((i for i in heads if i > start), len(lines))
+    assert "\n".join(lines[start + 1 : end]).strip(), f"the CHANGELOG.md entry for {version} is empty"
