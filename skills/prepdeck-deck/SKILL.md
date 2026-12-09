@@ -97,7 +97,7 @@ In any text field: `*text*` is highlighted in the accent colour, `**text**` is b
 | Layout | Use for | Fields |
 |---|---|---|
 | `cover` | opening slide | `title` (use `\n` for the line break), `subtitle`, `eyebrow`, `byline` (default: the presenters) |
-| `stats` | one to four headline numbers | `[[stat]]` `value`, `prefix`, `suffix`, `decimals`, `from` (count-up start), `caption`, `accent`, `build` |
+| `stats` | one to four headline numbers | `[[stat]]` `value`, `low` (makes a range: "2M to 4M", both ends count up, each with the prefix and suffix), `prefix`, `suffix`, `decimals`, `from` (count-up start), `caption`, `accent`, `build`. A text `value` shows as written, with no count-up |
 | `compare` | two or three positions side by side | `[[card]]` `tag`, `heading`, `items`, `text`, `accent`, `build`; `pills` (numbered takeaways under the cards), `pills_build` |
 | `cards` | two to six points or figures | `[[card]]` `tag`, `heading`, `text`, `value`, `items`, `accent`, `build`; `columns` 2, 3 or 4 |
 | `bars` | a few quantities to compare | `caption`, `max`; `[[bar]]` `label`, `note`, `value`, `prefix`, `suffix`, `decimals`, `unit`, `color` (accent, second, hatch or muted), `build` |
@@ -114,7 +114,7 @@ In any text field: `*text*` is highlighted in the accent colour, `**text**` is b
 
 **Custom slides (`html` layout).** For a simulator or anything the layouts can't do. The body file is plain HTML (no `<script>`, no `onclick=`). Behaviour goes in the hook script, which registers `Deck.hooks['<slide id>'] = { steps, init(slide), enter(slide, built), step(k, slide), leave(slide), key(key, slide) }`; `key` returns true when it used the key. Hooks may not load anything from the network. See `examples/decks/line4-review/hooks/poll.js`. A library such as three.js can be pasted into the hook file; the checker warns that it contains network calls, which is expected for that kind of library.
 
-**Glossary.** Every acronym on a slide needs a `[[term]]` with `full`; the checker flags the ones that don't. The builder marks the first use on each slide; hovering shows "IP = Internet Protocol", and G opens the full list with this slide's terms highlighted; Esc, G or "Back to slide N" returns to the same slide and build.
+**Glossary.** Every acronym on a slide needs a `[[term]]` with `full`; the checker flags the ones that don't. A hyphen and a short number are part of the acronym, so write the term as it appears (`GLP-1`, `COVID-19`; plurals like `GLP-1s` match it). Fiscal, calendar and model years (`FY2026`, `FY26`, `CY2025`) are never flagged. The builder marks the first use on each slide; hovering shows "IP = Internet Protocol", and G opens the full list with this slide's terms highlighted; Esc, G or "Back to slide N" returns to the same slide and build.
 
 **Speaker notes** are required (a warning if empty) and stay out of the audience copy. Write them as the presenter will say them, a short paragraph per point.
 

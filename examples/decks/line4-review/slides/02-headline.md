@@ -15,9 +15,17 @@ caption = "OEE in June, up from 52% in January."
 value = 3.4
 suffix = "h"
 caption = "MTBF on the filler, up from 1.9 hours."
+
+[[stat]]
+low = 18
+value = 24
+suffix = " min"
+caption = "Changeovers in June, down from 55 minutes in January."
 +++
-Two numbers frame the review.
+Three numbers frame the review.
 
 OEE is 71 percent, up from 52. Most of the gain came from availability.
 
 The filler now runs 3.4 hours between failures.
+
+Changeovers now take 18 to 24 minutes, depending on the product.
