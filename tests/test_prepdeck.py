@@ -39,3 +39,15 @@ def test_new_book_and_deck_build(tmp_path):
         assert cli.main(["--root", str(tmp_path), *args]) == 0
     for slug in ("acme-review", "acme-talk"):
         assert cli.main(["--root", str(tmp_path), "build", slug]) == 0
+
+
+def test_versions_match():
+    import json
+    import tomllib
+
+    import prepdeck
+
+    repo = EXAMPLES.parent
+    py = tomllib.loads((repo / "pyproject.toml").read_text())["project"]["version"]
+    plugin = json.loads((repo / ".claude-plugin" / "plugin.json").read_text())["version"]
+    assert py == prepdeck.__version__ == plugin

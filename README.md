@@ -82,7 +82,9 @@ The two skills live in `skills/`:
 
 Each is one `SKILL.md`. They call the `prepdeck` CLI, so install the CLI first (above). Then add the skills to the agent you use.
 
-**Claude Code, in every repository.** Install it once globally (next section). Claude then has both skills in every Claude Code session on your computer, whatever folder or repository you start in.
+**Claude Code, as a plugin (quickest).** One command adds both skills to every Claude Code session on your computer (next section).
+
+**Claude Code, in every repository, by hand.** Link the skill folders into `~/.claude/skills` yourself (see Install globally for Claude Code). Use this or the plugin, not both, or each skill shows up twice.
 
 **Claude Code, for one repository.** Copy the same folders into that repository's `.claude/skills/` and commit them, so everyone who clones it gets them.
 
@@ -91,6 +93,25 @@ Each is one `SKILL.md`. They call the `prepdeck` CLI, so install the CLI first (
 **Any other agent.** Anything that can run shell commands can use prepdeck: install the CLI, point the agent at the `SKILL.md` files as instructions, and set `PREPDECK_HOME`.
 
 Then ask for what you want in plain words, for example "build me a prep book for Thursday's call with Acme" or "turn this memo into a 12-minute deck".
+
+## Install as a Claude Code plugin
+
+The repository is also a Claude Code plugin marketplace, so one command installs both skills for every Claude Code session on your computer, in any repository or none. Inside Claude Code (version 2.1.275 or later):
+
+```
+/plugin install prepdeck --marketplace reh3376/prepdeck
+```
+
+On an older Claude Code, or from a terminal:
+
+```bash
+claude plugin marketplace add reh3376/prepdeck
+claude plugin install prepdeck@prepdeck
+```
+
+The plugin brings the skills; the `prepdeck` CLI they call is installed once with uv, as in steps 1 and 2 of the next section (the CLI, the workspace and jsdom). Skip step 3 there, since the plugin replaces it. Plugin skills carry the plugin's name, so you can also call them directly as `/prepdeck:prepdeck-book` and `/prepdeck:prepdeck-deck`.
+
+Update with `claude plugin marketplace update prepdeck` and then `claude plugin update prepdeck@prepdeck`, plus `uv tool upgrade prepdeck` for the CLI. Remove with `claude plugin uninstall prepdeck@prepdeck`.
 
 ## Install globally for Claude Code
 
@@ -212,7 +233,7 @@ uv run pytest                                   # checker fixtures, determinism,
 uv run prepdeck --root examples test line4-review --node-modules ~/tools/node_modules
 ```
 
-CI runs all of these, plus the jsdom suites on every example, on each pull request. `main` is protected: changes land through pull requests that pass CI.
+CI runs all of these, plus the jsdom suites on every example, on each pull request. A release bumps the version in three places that a test keeps equal: `pyproject.toml`, `src/prepdeck/__init__.py` and `.claude-plugin/plugin.json`. Check the plugin manifests with `claude plugin validate .` before a release. `main` is protected: changes land through pull requests that pass CI.
 
 ## Limits
 
