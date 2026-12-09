@@ -1,0 +1,8 @@
+prepdeck
+Copyright 2026 the prepdeck authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes the IBM Plex Sans and IBM Plex Mono fonts, embedded as data URIs in
+src/prepdeck/template/fonts.css. Copyright IBM Corp., licensed under the SIL Open
+Font License, Version 1.1 (see src/prepdeck/template/OFL.txt).

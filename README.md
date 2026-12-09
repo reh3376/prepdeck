@@ -151,3 +151,7 @@ CI runs all of these, plus the jsdom suites on every example, on each pull reque
 - The tests run in jsdom, which has no layout engine. How a page looks (overflow, tooltips, breakpoints, contrast) is only seen in a real browser, which is what the deck fit check (`O`) is for.
 - Chrome is the browser it is checked in. Edge, Firefox and Safari should work but have not been checked.
 - `test --browser` can run the same checks in Chromium through Playwright when it is importable; that path has not yet been run in CI.
+
+## License
+
+prepdeck is licensed under the [Apache License 2.0](LICENSE); see [NOTICE](NOTICE). The bundled IBM Plex fonts are under the SIL Open Font License 1.1 (`src/prepdeck/template/OFL.txt`).
