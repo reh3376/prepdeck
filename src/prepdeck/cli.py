@@ -62,7 +62,10 @@ TIME_RE = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
 CONTAINERS = ("say", "q", "guard", "big", "tagline", "formula")
 RESERVED = {"home", "drill", "ask", "fun", "book", "notes", "glossary"}
 # BLD-C12: an acronym-looking word (two or more capitals); these never need a glossary entry
-ACRONYM_RE = re.compile(r"\b[A-Z][A-Z0-9&]{1,9}s?\b")
+# A hyphen and a short number belong to the acronym (GLP-1, COVID-19), so a glossary term can be written that way.
+ACRONYM_RE = re.compile(r"\b[A-Z][A-Z0-9&]{1,9}(?:-[0-9]{1,3})?s?\b")
+# Fiscal, calendar and model years (FY2026, FY26, CY2025, MY2027) look like acronyms but never need a glossary entry.
+YEAR_CODE_RE = re.compile(r"(?:FY|CY|MY)(?:[0-9]{2}|[0-9]{4})s?")
 DEFAULT_GLOSSARY_IGNORE = ["AM", "PM", "ET", "CT", "MT", "PT", "OK", "US", "USA", "ID"]
 NO_FONTS = b"/* No IBM Plex fonts were bundled with this build; the book uses system fonts. */\n"
 MARK_START = "<!-- ======================= CONTENT START ======================= -->"
@@ -153,7 +156,8 @@ class Report:
             p = f.file
         return f"{p}:{f.line}" if f.line else str(p)
 
-    def print(self, out=sys.stdout) -> None:
+    def print(self, out=None) -> None:
+        out = out or sys.stdout  # looked up at call time, so redirected output (and pytest) sees the report
         seen: set[tuple] = set()
         for f in self.items:
             k = (f.check, f.severity, str(f.file), f.line, f.msg)
@@ -1235,7 +1239,7 @@ def glossary_slugs(terms: list[str]) -> list[str]:
 
 
 def is_acronym(w: str) -> bool:
-    return bool(ACRONYM_RE.fullmatch(w)) and sum(ch.isupper() for ch in w) >= 2
+    return bool(ACRONYM_RE.fullmatch(w)) and sum(ch.isupper() for ch in w) >= 2 and not YEAR_CODE_RE.fullmatch(w)
 
 
 def word_line(src: str, word: str, start: int = 1) -> int:

@@ -115,7 +115,7 @@ LAYOUT_KEYS: dict[str, set[str]] = {
     "html": {"file", "script", "steps"},
 }
 ITEM_KEYS = {
-    "stat": {"value", "prefix", "suffix", "decimals", "from", "caption", "accent", "build"},
+    "stat": {"value", "low", "prefix", "suffix", "decimals", "from", "caption", "accent", "build"},
     "card": {"tag", "heading", "text", "value", "items", "accent", "build"},
     "bar": {"label", "note", "value", "prefix", "suffix", "decimals", "unit", "color", "build"},
     "row": {"when", "what", "means", "build"},
@@ -354,15 +354,16 @@ def anim(cls: str, build: int, d: int, extra: str = "") -> str:
     return f'class="{cls} a{extra}" style="--d:{d}"'.replace('class=" ', 'class="')
 
 
+def places(v: float) -> int:
+    """Decimal places a number is written with (1.50 -> 1, 3 -> 0)."""
+    return len(repr(float(v)).split(".")[1].rstrip("0")) if isinstance(v, float) else 0
+
+
 def num_attrs(v: Any, prefix: str, suffix: str, decimals: int | None, frm: Any, delay: int) -> tuple[str, str]:
     """data-count attributes and the final text for a number; plain text for a string."""
     if isinstance(v, bool) or not isinstance(v, (int, float)):
         return "", rb.txt(str(v))
-    dec = (
-        decimals
-        if decimals is not None
-        else (len(repr(float(v)).split(".")[1].rstrip("0")) if isinstance(v, float) else 0)
-    )
+    dec = decimals if decimals is not None else places(v)
     final = f"{abs(v):,.{dec}f}"
     attrs = f' data-count="{abs(v)}" data-dec="{dec}" data-delay="{delay + 100}"'
     if prefix:
@@ -543,22 +544,36 @@ class R:
             if i:
                 out.append(f"<div {anim('divider', b, dl - 100, ' f')}></div>")
             dec = st.get("decimals")
-            attrs, final = num_attrs(
-                st.get("value", ""),
-                str(st.get("prefix", "")),
-                str(st.get("suffix", "")),
-                dec if isinstance(dec, int) else None,
-                st.get("from"),
-                dl,
-            )
-            if st.get("value") in (None, ""):
+            dec = dec if isinstance(dec, int) else None
+            pre, suf = str(st.get("prefix", "")), str(st.get("suffix", ""))
+            v, low = st.get("value", ""), st.get("low")
+            attrs, final = num_attrs(v, pre, suf, dec, st.get("from"), dl)
+            if v in (None, ""):
                 self.rep.err("DCK-C02", self.s.path, self.line("[[stat]]"), f"stat {i + 1} needs `value`")
-            amb = " amb" if st.get("accent") else ""
+            num = f'<div class="num{" amb" if st.get("accent") else ""}"{attrs}>{final}</div>'
+            if low is not None:
+                # a range such as "2M to 4M": both ends count up, each with the prefix and suffix
+                ok = all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (low, v))
+                if not ok or low >= v:
+                    self.rep.err(
+                        "DCK-C02",
+                        self.s.path,
+                        self.line("low"),
+                        f"stat {i + 1}: `low` and `value` must be numbers with `low` below `value`",
+                    )
+                else:
+                    if dec is None:  # both ends show the same number of decimals
+                        dec = max(places(x) for x in (low, v))
+                    la, lf = num_attrs(low, pre, suf, dec, None, dl)
+                    ha, hf = num_attrs(v, pre, suf, dec, st.get("from"), dl)
+                    num = (
+                        f'<div class="num{" amb" if st.get("accent") else ""}">'
+                        f"<span{la}>{lf}</span> to <span{ha}>{hf}</span></div>"
+                    )
             cap = st.get("caption", "")
             uline = '<div class="uline"></div>' if b else f'<div class="uline grow-x" style="--d:{dl + 400}"></div>'
             out.append(
-                f'<div {anim("bigstat col grow", b, dl)}><div class="num{amb}"{attrs}>{final}</div>{uline}'
-                f'<p class="cap">{inline(str(cap))}</p></div>'
+                f'<div {anim("bigstat col grow", b, dl)}>{num}{uline}<p class="cap">{inline(str(cap))}</p></div>'
             )
         out.append("</div>")
         return "\n".join(out)
