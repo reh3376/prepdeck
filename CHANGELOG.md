@@ -4,6 +4,11 @@ Every release of prepdeck has an entry here. The release workflow publishes the 
 version in `pyproject.toml` as that release's notes, so write it for someone deciding whether to
 update. See [docs/releasing.md](docs/releasing.md) for how a release happens.
 
+## [Unreleased]
+
+**Fixed**
+- On a Mac, a prep book's `serve.py` could take ten seconds or more to start, or seem to hang, while it looked up the computer's own host name. It no longer does that lookup, so it starts at once.
+
 ## [0.1.0] - 2026-12-09
 
 First release of prepdeck: one builder for offline prep books and slide decks, with two skills that drive it.
