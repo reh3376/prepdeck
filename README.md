@@ -524,7 +524,7 @@ uv run pytest                                   # checker fixtures, determinism,
 uv run prepdeck --root examples test line4-review --node-modules ~/tools/node_modules
 ```
 
-The page engines are plain HTML, CSS and JavaScript in `src/prepdeck/template/`. The builder is a Python program whose only dependency is `markdown-it-py`. CI runs all of the above, plus the jsdom tests on every example, on each pull request. `main` is protected: changes land through pull requests that pass CI.
+The page engines are plain HTML, CSS and JavaScript in `src/prepdeck/template/`. The builder is a Python program whose only dependency is `markdown-it-py`. CI runs all of the above, plus the jsdom tests on every example, on each pull request. A second job, `macos`, follows the Start here steps on a Mac the way a new user would: it installs the program, makes a workspace, builds, tests and delivers a first book and deck, opens a book with `serve.py` on the Python that macOS ships, and installs the Claude Code plugin from the pull request's own files. It cannot sign in to Claude or look at pages in a browser. `main` is protected: changes land through pull requests that pass CI.
 
 The skill files (`skills/*/SKILL.md`) and the references in `docs/` describe the same file formats, one for Claude and one for people. When a format changes, update both.
 
