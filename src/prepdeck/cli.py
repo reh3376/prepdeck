@@ -32,6 +32,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import tomllib
 import zipfile
 from dataclasses import dataclass, field
@@ -2254,6 +2255,8 @@ class Server:
         self.lines: queue.Queue[str] = queue.Queue()
         threading.Thread(target=self._pump, daemon=True).start()
         self.url = ""
+        seen: list[str] = []
+        started = time.monotonic()
         deadline = 10.0
         while deadline > 0:
             try:
@@ -2263,13 +2266,23 @@ class Server:
                 if self.proc.poll() is not None:
                     break
                 continue
+            seen.append(ln.rstrip())
             m = re.search(r"(http://127\.0\.0\.1:(\d+)/index\.html)", ln)
             if m:
                 self.url, self.port = m.group(1), int(m.group(2))
                 break
+        self.startup = time.monotonic() - started
         if not self.url:
+            waited = time.monotonic() - started
+            code = self.proc.poll()
             self.stop()
-            raise RuntimeError("serve.py did not print its URL")
+            while not self.lines.empty():
+                seen.append(self.lines.get().rstrip())
+            state = "still running" if code is None else f"exited with code {code}"
+            out = " | ".join(x for x in seen if x) or "(no output)"
+            raise RuntimeError(
+                f"serve.py did not print its URL within {waited:.1f} s on port {port} ({state}); output: {out}"
+            )
         for _ in range(50):
             if port_listening(self.port):
                 break
@@ -2394,7 +2407,11 @@ def server_tests(pkg: Path, res: Results, ports: set[int], servers: list[Server]
     srv2 = Server(pkg, p)
     servers.append(srv2)
     ports.add(srv2.port)
-    res.add("T-37 restart binds the same port at once", srv2.port == p, f"{p} → {srv2.port}")
+    res.add(
+        "T-37 restart binds the same port at once",
+        srv2.port == p,
+        f"{p} → {srv2.port}, started in {srv.startup:.1f} s then {srv2.startup:.1f} s",
+    )
     srv2.stop()
 
 
