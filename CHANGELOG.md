@@ -4,10 +4,24 @@ Every release of prepdeck has an entry here. The release workflow publishes the 
 version in `pyproject.toml` as that release's notes, so write it for someone deciding whether to
 update. See [docs/releasing.md](docs/releasing.md) for how a release happens.
 
-## [Unreleased]
+## [0.1.1] - 2026-12-10
+
+A fix release for Mac users and for deck tests. Nothing about how you write a book or a deck changes.
 
 **Fixed**
+
 - On a Mac, a prep book's `serve.py` could take ten seconds or more to start, or seem to hang, while it looked up the computer's own host name. It no longer does that lookup, so it starts at once.
+- `prepdeck test` (and so `prepdeck pack`) no longer fails a deck whose glossary terms appear only in the speaker notes, or a deck of only two slides.
+- `prepdeck test <name> --dir dist/<name>-share` now passes on a deck's audience copy. There the presenter view test checks that no notes are sent, instead of expecting them.
+- A Mac now runs every CI check too: the README's Start here steps, from installing the program to opening a delivered book with the Python that macOS ships.
+
+**Install this version**
+
+```bash
+uv tool install git+https://github.com/reh3376/prepdeck@v0.1.1
+```
+
+For the plugin, see the README.
 
 ## [0.1.0] - 2026-12-09
 

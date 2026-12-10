@@ -1104,7 +1104,13 @@ def config(d: Deck, stamp: str, share: bool) -> dict:
         "build": stamp,
         "share": share,
         "slides": [
-            {"id": s.id, "layout": s.layout, "steps": s.steps, "notes": bool(s.notes.strip()) and not share}
+            {
+                "id": s.id,
+                "layout": s.layout,
+                "steps": s.steps,
+                "notes": bool(s.notes.strip()) and not share,
+                "terms": s.html.count('<abbr class="gl"'),
+            }
             for s in d.slides
         ],
         "glossary": [

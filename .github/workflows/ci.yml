@@ -37,6 +37,17 @@ jobs:
           for slug in demo harbor-valley-interview northwind-forge line4-review; do
             uv run prepdeck --root examples test "$slug"
           done
+      - name: Behaviour tests on a deck's audience copy and on a two-slide deck with no glossary terms (jsdom)
+        env:
+          PREPDECK_NODE_MODULES: ${{ runner.temp }}/tools/node_modules
+        run: |
+          ws="$RUNNER_TEMP/edge"
+          uv run prepdeck --root "$ws" new edge-talk --deck
+          uv run prepdeck --root "$ws" share edge-talk
+          uv run prepdeck --root "$ws" test edge-talk --dir "$ws/dist/edge-talk-share"
+          find "$ws/decks/edge-talk/slides" -name '*.md' ! -name '01-*' ! -name '11-*' -delete
+          uv run prepdeck --root "$ws" check edge-talk
+          uv run prepdeck --root "$ws" test edge-talk
       - name: Installed CLI works outside the repo
         run: |
           uv tool install .

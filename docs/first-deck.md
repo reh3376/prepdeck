@@ -196,7 +196,7 @@ mkdir -p ~/Documents/decks
 prepdeck pack acme-talk --to ~/Documents/decks
 ```
 
-This builds the deck, runs 42 automatic tests (every build on every slide, the keys, the glossary, the presenter view and more), zips it and copies the zip to `~/Documents/decks`. It takes a few seconds and ends with:
+This builds the deck, runs about 40 automatic tests (every build on every slide, the keys, the glossary, the presenter view and more), zips it and copies the zip to `~/Documents/decks`. It takes a few seconds and ends with:
 
 ```
 packed /Users/you/prepdeck/dist/acme-talk_2027-01-10.zip (116 KB)
@@ -220,7 +220,13 @@ To give the audience a copy without your speaker notes:
 prepdeck share acme-talk
 ```
 
-This writes `~/prepdeck/dist/acme-talk-share/`. Open it and check it before you send it.
+This writes `~/prepdeck/dist/acme-talk-share/`. To run the tests on it:
+
+```bash
+prepdeck test acme-talk --dir ~/prepdeck/dist/acme-talk-share
+```
+
+Then open it and check it before you send it.
 
 ## Next
 

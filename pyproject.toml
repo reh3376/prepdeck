@@ -1,6 +1,6 @@
 [project]
 name = "prepdeck"
-version = "0.1.0"
+version = "0.1.1"
 description = "Build offline prep books and slide decks from Markdown and TOML: one index.html that runs in any browser"
 readme = "README.md"
 license = "Apache-2.0"

@@ -164,7 +164,7 @@ prepdeck --help
 
 It prints `usage: prepdeck` and a list of commands. If it says `command not found`, see [Troubleshooting](#troubleshooting).
 
-That installs the latest version. To install a fixed release instead, add its tag, such as `@v0.1.0`, to the end of the address: `uv tool install git+https://github.com/reh3376/prepdeck@v0.1.0`. The [releases page](https://github.com/reh3376/prepdeck/releases) lists them.
+That installs the latest version. To install a fixed release instead, add its tag, such as `@v0.1.1`, to the end of the address: `uv tool install git+https://github.com/reh3376/prepdeck@v0.1.1`. The [releases page](https://github.com/reh3376/prepdeck/releases) lists them.
 
 ### Step 2. Choose your workspace folder
 
