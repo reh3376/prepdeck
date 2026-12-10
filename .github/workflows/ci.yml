@@ -42,3 +42,82 @@ jobs:
           uv tool install .
           cd "$RUNNER_TEMP" && prepdeck new ci-book && prepdeck new ci-deck --deck
           prepdeck check ci-book && prepdeck build ci-deck
+
+  # Follows the README's Start here steps on a Mac, the way a new user would:
+  # install the program, make a workspace, install jsdom, build, test and
+  # deliver a first book and deck, open a book with serve.py on the Python
+  # that macOS ships, and install the Claude Code plugin from this checkout.
+  # Not covered: signing in to Claude, and anything that needs a real browser.
+  macos:
+    name: macos
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Unit tests
+        run: uv run --locked pytest -q
+      - name: Install the prepdeck program (README Step 1)
+        run: |
+          uv tool install .
+          uv tool update-shell
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Make the workspace and install jsdom (README Steps 2 and 3)
+        run: |
+          mkdir -p ~/prepdeck ~/tools
+          cd ~/tools && npm install --no-audit --no-fund jsdom@26
+          echo "PREPDECK_HOME=$HOME/prepdeck" >> "$GITHUB_ENV"
+          echo "PREPDECK_NODE_MODULES=$HOME/tools/node_modules" >> "$GITHUB_ENV"
+      - name: prepdeck runs from any folder
+        run: |
+          cd /tmp
+          prepdeck --help
+      - name: First prep book (docs/first-book.md)
+        run: |
+          cd /tmp
+          prepdeck new acme-intro
+          prepdeck check acme-intro
+          prepdeck test acme-intro
+          prepdeck pack acme-intro --to "$RUNNER_TEMP/prepbooks"
+          test -f "$RUNNER_TEMP/prepbooks/acme-intro/index.html"
+          prepdeck share acme-intro
+          prepdeck test acme-intro --dir "$PREPDECK_HOME/dist/acme-intro-share"
+      - name: Open the book with serve.py on the Python macOS ships
+        run: |
+          cd "$RUNNER_TEMP/prepbooks/acme-intro"
+          /usr/bin/python3 --version
+          /usr/bin/python3 serve.py --no-browser --port 4611 > "$RUNNER_TEMP/serve.log" 2>&1 &
+          pid=$!
+          for i in $(seq 1 20); do
+            curl -fsS -o /dev/null http://127.0.0.1:4611/index.html 2>/dev/null && break
+            sleep 0.5
+          done
+          curl -fsS http://127.0.0.1:4611/index.html | grep -q "</html>"
+          kill "$pid"
+          cat "$RUNNER_TEMP/serve.log"
+      - name: First slide deck (docs/first-deck.md)
+        run: |
+          cd /tmp
+          prepdeck new acme-talk --deck
+          prepdeck check acme-talk
+          prepdeck test acme-talk
+          prepdeck pack acme-talk --to "$RUNNER_TEMP/decks"
+          ls "$RUNNER_TEMP"/decks/acme-talk_*.zip
+          prepdeck share acme-talk
+      - name: Behaviour tests on every example (jsdom)
+        run: |
+          for slug in demo harbor-valley-interview northwind-forge line4-review; do
+            prepdeck --root examples test "$slug"
+          done
+      - name: Install the Claude Code plugin from this checkout (README Step 5A)
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          claude plugin marketplace add "$GITHUB_WORKSPACE"
+          claude plugin install prepdeck@prepdeck
+          claude plugin list | tee "$RUNNER_TEMP/plugins.txt"
+          grep -q "prepdeck@prepdeck" "$RUNNER_TEMP/plugins.txt"
+          find "$HOME/.claude/plugins" -name SKILL.md | tee "$RUNNER_TEMP/skills.txt"
+          grep -q "prepdeck-book/SKILL.md" "$RUNNER_TEMP/skills.txt"
+          grep -q "prepdeck-deck/SKILL.md" "$RUNNER_TEMP/skills.txt"

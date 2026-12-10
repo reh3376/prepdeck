@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import socketserver
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -123,13 +124,21 @@ class BookHandler(SimpleHTTPRequestHandler):
         self._json(200, {"deleted": name})
 
 
-def bind(preferred: int) -> ThreadingHTTPServer:
+class BookServer(ThreadingHTTPServer):
+    def server_bind(self) -> None:
+        # HTTPServer looks up the address's host name here (socket.getfqdn), which can stall
+        # for many seconds on a Mac. The name is never used, so skip the lookup.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
+def bind(preferred: int) -> BookServer:
     """Bind the preferred port directly (address reuse is on, so a restart gets it back at once);
     if another program holds it, let the system pick a free port."""
     try:
-        return ThreadingHTTPServer(("127.0.0.1", preferred), BookHandler)
+        return BookServer(("127.0.0.1", preferred), BookHandler)
     except OSError:
-        return ThreadingHTTPServer(("127.0.0.1", 0), BookHandler)
+        return BookServer(("127.0.0.1", 0), BookHandler)
 
 
 def main() -> None:
