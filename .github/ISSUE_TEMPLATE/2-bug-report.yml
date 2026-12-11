@@ -1,0 +1,84 @@
+name: Bug report
+description: prepdeck is installed, but a command, a built page or a skill does the wrong thing.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing prepdeck. Issues here are **public**. Never attach your own prep books, decks, zips or screenshots of them, and never paste their text. If you can, show the problem with a book or deck made by `prepdeck new`, or with one of the fictional examples in `examples/`.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where the problem is
+      options:
+        - A prepdeck command (new, check, build, serve, test, pack, share)
+        - A built prep book in the browser
+        - A built slide deck in the browser
+        - A skill (what Claude does or asks)
+        - The docs
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, step by step, and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Command and its full output
+      description: If a command failed, the exact command and everything it printed. For a failing test, add the last lines of `prepdeck selftest`.
+      render: text
+  - type: dropdown
+    id: reproduce
+    attributes:
+      label: Does it happen with a fictional book or deck?
+      options:
+        - Yes, with a book or deck made by prepdeck new
+        - Yes, with an example from this repository
+        - No, only with my own book or deck
+        - I didn't try
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version
+      placeholder: macOS 15.2, Ubuntu 24.04, Windows 11 ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version, for a problem in a built page
+      placeholder: Chrome 131, Safari 18 ...
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Run each command and paste what it prints. For any that says "command not found", write that.
+      value: |
+        prepdeck --version:
+        uv --version:
+        node --version:
+        claude --version:
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed anything private from what I pasted, and attached none of my own books or decks.
+          required: true

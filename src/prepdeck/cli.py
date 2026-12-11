@@ -42,6 +42,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from markdown_it import MarkdownIt
 
+from prepdeck import __version__
+
 PKG = Path(__file__).resolve().parent
 
 
@@ -2786,6 +2788,7 @@ def load_deck_module():
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="prepdeck", description=__doc__.split("\n\n")[0])
+    ap.add_argument("--version", action="version", version=f"prepdeck {__version__}")
     ap.add_argument(
         "--root",
         default=os.environ.get("PREPDECK_HOME") or os.getcwd(),

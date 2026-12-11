@@ -11,9 +11,10 @@ release whose notes are the version's entry in `CHANGELOG.md`.
    - `pyproject.toml`: `version = "X.Y.Z"`
    - `src/prepdeck/__init__.py`: `__version__ = "X.Y.Z"`
    - `.claude-plugin/plugin.json`: `"version": "X.Y.Z"`
-2. Add an entry at the top of `CHANGELOG.md`, under the intro, headed exactly
-   `## [X.Y.Z] - YYYY-MM-DD`. Write what changed for someone deciding whether to update. A test
-   fails if the entry for the current version is missing or empty.
+2. At the top of `CHANGELOG.md`, under the intro, rename the `## [Unreleased]` heading to exactly
+   `## [X.Y.Z] - YYYY-MM-DD` (or add an entry with that heading if there is none). Write what
+   changed for someone deciding whether to update. A test fails if the entry for the current
+   version is missing or empty.
 3. Run `uv lock` so `uv.lock` records the new version, then the usual checks
    (`uv run ruff check`, `uv run pytest`) and, if you have Claude Code,
    `claude plugin validate .` to check the plugin manifests.
