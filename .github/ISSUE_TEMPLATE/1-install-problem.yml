@@ -1,0 +1,82 @@
+name: Install problem
+description: prepdeck, its test tool or its skills won't install, or a command isn't found.
+title: "[Install] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing prepdeck. Issues here are **public**: don't paste anything private, such as folder names that name a company or the contents of your own prep books.
+
+        The [Troubleshooting](https://github.com/reh3376/prepdeck#troubleshooting) table covers the most common problems. If it doesn't help, fill in this form.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS
+        - Linux
+        - Windows
+        - Other (say which below)
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: Operating system version
+      placeholder: macOS 15.2, Ubuntu 24.04, Windows 11 ...
+    validations:
+      required: true
+  - type: dropdown
+    id: path
+    attributes:
+      label: Install path
+      description: From "Pick your path" in the README.
+      options:
+        - A. Claude Code plugin
+        - B. Claude Code, skills linked by hand
+        - C. Claude Code, one project only
+        - D. Claude apps (claude.ai, desktop, mobile)
+        - E. By hand, or another AI agent
+    validations:
+      required: true
+  - type: input
+    id: step
+    attributes:
+      label: Step that failed
+      description: The README step's number and name, such as "Step 3. Install the test tool (jsdom)".
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Run each command and paste what it prints. For any that says "command not found", write that.
+      value: |
+        prepdeck --version:
+        uv --version:
+        node --version:
+        claude --version:
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and its full output
+      description: The exact command you ran and everything it printed. Copy the text rather than a screenshot.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: What the README said would happen, or what you thought would happen.
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed anything private from what I pasted.
+          required: true

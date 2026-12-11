@@ -21,8 +21,9 @@ prepdeck is built to be driven by Claude through two **skills** (written instruc
 8. [Do it by hand](#do-it-by-hand): walkthroughs and the full file formats
 9. [Update or remove](#update-or-remove)
 10. [Troubleshooting](#troubleshooting)
-11. [Reference](#reference): commands, examples, fonts and themes
-12. [Develop and release](#develop-and-release), [Limits](#limits), [License](#license)
+11. [Test it and report a problem](#test-it-and-report-a-problem)
+12. [Reference](#reference): commands, examples, fonts and themes
+13. [Develop and release](#develop-and-release), [Limits](#limits), [License](#license)
 
 ## What you can make
 
@@ -480,11 +481,19 @@ Restart Claude Code after an update. Updating or removing never touches your wor
 | Slide text runs off the screen | The slide has too much text | Press `O` to find it, then shorten or split the slide |
 | `serve.py` prints a port other than 4611 | Another program is using port 4611 | Nothing to fix: use the address it prints |
 
+If your problem isn't here, report it: see [Test it and report a problem](#test-it-and-report-a-problem).
+
+## Test it and report a problem
+
+prepdeck is new, and reports from people trying it on their own computers are the fastest way to find what needs fixing. [docs/testing.md](docs/testing.md) says what to try, what to look for and what to include in a report. Reports go in [GitHub issues](https://github.com/reh3376/prepdeck/issues/new/choose), which have forms for install problems, bugs and tester feedback.
+
+Issues are public. Never attach your own prep books or decks, or paste their text: show the problem with a fictional example instead.
+
 ## Reference
 
 ### Commands
 
-Every command takes the book's or deck's name (slug). Put `--root <folder>` right after `prepdeck` to use a workspace other than `PREPDECK_HOME`. `prepdeck <command> --help` lists every option.
+Every command except `selftest` takes the book's or deck's name (slug). Put `--root <folder>` right after `prepdeck` to use a workspace other than `PREPDECK_HOME`. `prepdeck <command> --help` lists every option.
 
 | Command | Does |
 |---|---|
@@ -495,7 +504,8 @@ Every command takes the book's or deck's name (slug). Put `--root <folder>` righ
 | `prepdeck test <name>` | Build, then run the automatic tests (`--dir <folder>` tests a built folder instead) |
 | `prepdeck pack <name>` | Build, test, zip as `dist/<name>_<date>.zip` and print its SHA-256. `--to <folder>` copies it there; `--no-test` skips the tests |
 | `prepdeck share <name>` | Write `dist/<name>-share/`: private material removed (books) or speaker notes removed (decks) |
-| `prepdeck selftest` | Test prepdeck itself; only needed after changing prepdeck |
+| `prepdeck selftest` | Test prepdeck itself, using its built-in fictional samples. Useful in a problem report |
+| `prepdeck --version` | Print the installed version |
 
 ### Examples
 
@@ -528,7 +538,7 @@ The page engines are plain HTML, CSS and JavaScript in `src/prepdeck/template/`.
 
 The skill files (`skills/*/SKILL.md`) and the references in `docs/` describe the same file formats, one for Claude and one for people. When a format changes, update both.
 
-A release is a pull request that raises the version; when it merges, GitHub tags and publishes the release automatically. See [docs/releasing.md](docs/releasing.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) says what a pull request should hold. A release is a pull request that raises the version; when it merges, GitHub tags and publishes the release automatically. See [docs/releasing.md](docs/releasing.md).
 
 ## Limits
 

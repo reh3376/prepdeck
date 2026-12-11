@@ -95,3 +95,12 @@ def test_deck_config_counts_marked_terms(tmp_path):
     cfg = json.loads(re.search(r'id="deck-config">(.*?)</script>', page, re.DOTALL).group(1).replace("<\\/", "</"))
     assert len(cfg["slides"]) == 2
     assert all(s["terms"] == 0 for s in cfg["slides"])
+
+
+def test_version_option(capsys):
+    import prepdeck
+
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(["--version"])
+    assert exit_info.value.code == 0
+    assert capsys.readouterr().out.strip() == f"prepdeck {prepdeck.__version__}"

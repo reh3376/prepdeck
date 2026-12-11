@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to test prepdeck and report a problem
+    url: https://github.com/reh3376/prepdeck/blob/main/docs/testing.md
+    about: What to try, what to look for, and what to include in a report.
+  - name: Troubleshooting
+    url: https://github.com/reh3376/prepdeck#troubleshooting
+    about: Fixes for the most common install and build problems.

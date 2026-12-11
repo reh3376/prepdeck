@@ -4,6 +4,14 @@ Every release of prepdeck has an entry here. The release workflow publishes the 
 version in `pyproject.toml` as that release's notes, so write it for someone deciding whether to
 update. See [docs/releasing.md](docs/releasing.md) for how a release happens.
 
+## [Unreleased]
+
+**Added**
+
+- `prepdeck --version` prints the installed version.
+- [docs/testing.md](docs/testing.md), a guide for people testing prepdeck: what to try, what to look for, and how to report a problem.
+- GitHub issue forms for install problems, bugs and tester feedback, and a CONTRIBUTING guide.
+
 ## [0.1.1] - 2026-12-10
 
 A fix release for Mac users and for deck tests. Nothing about how you write a book or a deck changes.

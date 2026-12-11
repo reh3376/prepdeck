@@ -1,0 +1,50 @@
+name: Tester feedback
+description: What was confusing, what worked, what you would change, and how long each step took.
+title: "[Feedback] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing prepdeck. Anything you noticed helps, even small things. Issues here are **public**, so describe your own meetings and documents in general terms only.
+
+        The steps below match [docs/testing.md](https://github.com/reh3376/prepdeck/blob/main/docs/testing.md).
+  - type: checkboxes
+    id: steps
+    attributes:
+      label: Steps you finished
+      options:
+        - label: 1. Install it
+        - label: 2. Make a first prep book by hand
+        - label: 3. Make a first slide deck by hand
+        - label: 4. Ask Claude for a prep book
+        - label: 5. Ask Claude for a slide deck
+        - label: 6. Try it in another browser
+  - type: input
+    id: setup
+    attributes:
+      label: Operating system and install path
+      placeholder: macOS 15.2, path A (plugin)
+    validations:
+      required: true
+  - type: textarea
+    id: confusing
+    attributes:
+      label: What was unclear or slow
+      description: Any step you had to guess at, reread or work around, with the doc and step it was in.
+  - type: textarea
+    id: result
+    attributes:
+      label: Would you use what you made?
+      description: For the books and decks you made, especially with Claude. What would you change?
+  - type: textarea
+    id: time
+    attributes:
+      label: How long each step took
+      placeholder: |
+        Install: 15 minutes
+        First prep book: 25 minutes
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else
