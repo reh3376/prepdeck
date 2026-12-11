@@ -9,6 +9,8 @@ You (or Claude, your AI assistant) write a few short text files. prepdeck checks
 
 prepdeck is built to be driven by Claude through two **skills** (written instructions that teach Claude when and how to use prepdeck). It works just as well by hand.
 
+**Testing prepdeck?** Start with the [tester guide](docs/testing.md). It says what to try, in what order, and how to report what you find.
+
 ## Contents
 
 1. [What you can make](#what-you-can-make)
@@ -69,17 +71,20 @@ This is the recommended path: Claude Code on a Mac or Linux computer, with prepd
    uv tool update-shell
    ```
    Close the terminal, open a new one, and run `prepdeck --help`. It should print a list of commands.
-3. **Create your workspace and install the test tool** (jsdom):
+3. **Create your workspace, install the test tool (jsdom) and tell your terminal where both are:**
    ```bash
    mkdir -p ~/prepdeck ~/tools
    cd ~/tools && npm install jsdom@26 && cd ~
+   echo 'export PREPDECK_HOME="$HOME/prepdeck"' >> ~/.zshrc
+   echo 'export PREPDECK_NODE_MODULES="$HOME/tools/node_modules"' >> ~/.zshrc
    ```
+   These lines are for zsh, the Mac default. If `echo $SHELL` ends in `bash`, use `~/.bashrc` in place of `~/.zshrc` in the last two lines. Open a new terminal, then check that `echo $PREPDECK_HOME` and `echo $PREPDECK_NODE_MODULES` each print a folder.
 4. **Install the prepdeck plugin** for Claude Code:
    ```bash
    claude plugin install prepdeck --marketplace reh3376/prepdeck
    ```
    It should end with `Successfully installed plugin: prepdeck@prepdeck`.
-5. **Tell Claude Code where your workspace and jsdom are.** Follow [Step 4 of Install](#step-4-tell-claude-code-where-your-workspace-is) to add two lines to `~/.claude/settings.json`. (If you also want to run prepdeck yourself in a terminal, do [Step 2](#step-2-choose-your-workspace-folder) and [Step 3](#step-3-install-the-test-tool-jsdom) of Install too.)
+5. **Tell Claude Code where your workspace and jsdom are.** Follow [Step 4 of Install](#step-4-tell-claude-code-where-your-workspace-is) to add two lines to `~/.claude/settings.json`. Step 3 told your terminal; this tells Claude Code.
 6. **Start Claude Code and ask.** In a new terminal, in any folder:
    ```bash
    claude

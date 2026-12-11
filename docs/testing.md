@@ -20,7 +20,7 @@ Three questions matter most:
 
 **Keep your private material out of public reports.** GitHub issues on this repository are public: anyone on the internet can read them. A prep book holds notes about real people, companies and plans, and a deck can hold unreleased work. Never attach your books, decks, zips, source files or screenshots of them to an issue, and never paste their text. To show a problem, reproduce it with one of the fictional examples in [`examples/`](../examples/), or with a book made by `prepdeck new`, and describe what you see in your own words.
 
-**Use the latest release.** After you install, run:
+**Use the latest release.** After you install the prepdeck program (every install path except D does), run:
 
 ```bash
 prepdeck --version
@@ -44,7 +44,14 @@ Look for:
 - A command that printed an error, or printed something different from what the README says it prints.
 - How long the install took.
 
-On path A or B, [Step 6. Check it works](../README.md#step-6-check-it-works) should pass when you finish. On any path, `prepdeck --version` should print the version. If either fails, that is an install problem: see [How to report a problem](#how-to-report-a-problem).
+Steps 2 and 3 of this guide run prepdeck yourself in a terminal, so make sure your terminal knows where your workspace and jsdom are: open a new terminal and check that `echo $PREPDECK_HOME` and `echo $PREPDECK_NODE_MODULES` each print a folder. Start here sets both, and so do [Steps 2 and 3 of Install](../README.md#step-2-choose-your-workspace-folder).
+
+When you finish:
+
+- On every path except D, `prepdeck --version` should print the version. Path D (the Claude apps) doesn't install the program on your computer, so skip steps 2 and 3 of this guide.
+- On path A or B, [Step 6. Check it works](../README.md#step-6-check-it-works) should pass.
+
+If any of these fails, that is an install problem: see [How to report a problem](#how-to-report-a-problem).
 
 ### 2. Make a first prep book by hand
 
