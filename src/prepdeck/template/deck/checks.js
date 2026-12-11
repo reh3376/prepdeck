@@ -57,9 +57,13 @@ window.runChecks = async function (w, opt) {
   key('?'); const hOn = d.getElementById('help').classList.contains('on'); key('Escape');
   ok('? shows the help; Esc hides it', hOn && !d.getElementById('help').classList.contains('on'));
 
-  // Hash routing
-  D.go(2);
-  ok('the address shows the slide number', w.location.hash === '#3', w.location.hash);
+  // Hash routing (a deck may have only two slides)
+  const far = Math.min(2, slides.length - 1);
+  D.go(far);
+  ok('the address shows the slide number', w.location.hash === '#' + (far + 1), w.location.hash);
+  w.location.hash = '#1';
+  await wait(50);
+  ok('changing the address opens that slide', D.idx === 0, 'on slide ' + (D.idx + 1));
   w.location.hash = '#2';
   await wait(50);
   ok('changing the address to #2 opens slide 2', D.idx === 1, 'on slide ' + (D.idx + 1));
@@ -67,10 +71,17 @@ window.runChecks = async function (w, opt) {
   // Glossary overlay
   const g = cfg.glossary || [];
   if (g.length) {
+    // The build counts the terms it marked on each slide. A deck whose slides never use a glossary term is fine.
+    const marked = slides.map(s => s.querySelectorAll('abbr.gl').length);
+    const want = (cfg.slides || []).map(s => s.terms || 0);
+    const off = marked.findIndex((n, i) => n !== want[i]);
+    ok('glossary terms are marked on the slides', off < 0,
+      off < 0 ? '' : 'slide ' + (off + 1) + ' shows ' + marked[off] + ' marked terms, the build marked ' + want[off]);
     const termSlide = slides.findIndex(s => s.querySelector('abbr.gl'));
-    ok('glossary terms are marked on the slides', termSlide >= 0);
-    const a = termSlide >= 0 ? slides[termSlide].querySelector('abbr.gl') : null;
-    ok('a marked term shows its spelled-out form on hover', a && / = |: /.test(a.title), a ? a.title : 'none');
+    if (termSlide >= 0) {
+      const a = slides[termSlide].querySelector('abbr.gl');
+      ok('a marked term shows its spelled-out form on hover', / = |: /.test(a.title), a.title);
+    }
     if (termSlide >= 0) D.go(termSlide);
     const before = D.idx, stepBefore = D.step;
     key('g');
@@ -110,13 +121,16 @@ window.runChecks = async function (w, opt) {
   // Presenter view: notes and next slide go to the presenter window
   const sent = [];
   w.open = () => ({ closed: false, focus() {}, postMessage(m) { sent.push(m); } });
-  const noteSlide = Math.max(0, slides.findIndex(s => (s.querySelector('.notes') || {}).textContent.trim()));
+  // An audience copy has its notes removed, so the presenter view gets none there.
+  const found = slides.findIndex(s => ((s.querySelector('.notes') || {}).textContent || '').trim());
+  const noteSlide = Math.max(0, found);
   D.go(noteSlide);
   key('p');
   await wait(400);
   const msg = sent[sent.length - 1] || {};
-  ok('P opens the presenter view and sends the notes', msg.deckState && msg.idx === noteSlide && msg.notes.length > 0,
-    JSON.stringify(msg).slice(0, 160));
+  const notesOk = cfg.share ? !(msg.notes || '').trim() : (found < 0 || (msg.notes || '').length > 0);
+  ok(cfg.share ? 'P opens the presenter view with no notes in the audience copy' : 'P opens the presenter view and sends the notes',
+    msg.deckState && msg.idx === noteSlide && notesOk, JSON.stringify(msg).slice(0, 160));
   ok('the presenter view names the next slide', msg.next && msg.next.length > 0);
   D.next();
   ok('the presenter view follows each move', sent.length >= 2 && sent[sent.length - 1].idx * 100 + sent[sent.length - 1].step === D.idx * 100 + D.step);

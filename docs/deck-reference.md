@@ -287,7 +287,7 @@ The first time a term appears on each slide it is marked, and hovering over it s
 
 Write a term the way it appears, including a hyphen and a short number (`GLP-1`, `COVID-19`); plurals such as `GLP-1s` match it. Years such as `FY2026`, `FY26` or `CY2025` are never flagged. The check reports any acronym on a slide that is missing from the glossary.
 
-**Important:** the deck's tests expect at least one glossary term to appear on a slide. A deck whose glossary terms appear only in the notes, or that has none on any slide, fails two tests when you pack it. Make sure at least one term you list appears in a slide's text.
+A term that appears only in the speaker notes is not marked, because the notes are never on screen. That is fine: the glossary still lists it, and the tests pass.
 
 ## Fit
 
@@ -330,7 +330,7 @@ Adding `#12` to the end of the address opens slide 12. To make a PDF, use the br
 
 `prepdeck share <name>` writes `dist/<name>-share/`, a copy with the speaker notes removed, for sending to people after the talk. Open it and look through it before you send it. To send it as a zip, zip the folder yourself.
 
-Do not run `prepdeck test` on the audience copy: one test checks the speaker notes, and it fails there because the notes have been removed on purpose.
+To test the audience copy, run `prepdeck test <name> --dir dist/<name>-share` (from any other folder, give the full path, such as `~/prepdeck/dist/<name>-share`). There the presenter view test checks that no notes are sent.
 
 ## Checks
 

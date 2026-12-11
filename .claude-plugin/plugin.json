@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "prepdeck",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Build offline prep books for interviews and business meetings, and slide decks for talks, from short Markdown and TOML sources. The skills drive the prepdeck CLI, which checks, builds, tests and zips each one as a single index.html.",
   "author": {
     "name": "reh3376",

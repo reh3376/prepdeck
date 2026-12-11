@@ -67,3 +67,31 @@ def test_changelog_has_current_version():
     assert start is not None, f"CHANGELOG.md needs a '## [{version}] - YYYY-MM-DD' entry"
     end = next((i for i in heads if i > start), len(lines))
     assert "\n".join(lines[start + 1 : end]).strip(), f"the CHANGELOG.md entry for {version} is empty"
+
+
+def test_deck_config_counts_marked_terms(tmp_path):
+    """The behaviour checks compare each slide's marked glossary terms with the count the build records."""
+    import json
+    import re
+
+    assert cli.main(["--root", str(tmp_path), "new", "acme-talk", "--deck"]) == 0
+    slides = tmp_path / "decks" / "acme-talk" / "slides"
+    for share, stage in ((False, "build"), (True, "share")):
+        assert cli.main(["--root", str(tmp_path), stage, "acme-talk"]) == 0
+        out = tmp_path / "dist" / ("acme-talk-share" if share else "acme-talk") / "index.html"
+        page = out.read_text(encoding="utf-8")
+        cfg = json.loads(re.search(r'id="deck-config">(.*?)</script>', page, re.DOTALL).group(1).replace("<\\/", "</"))
+        assert cfg["share"] is share
+        body = page.split('id="stage"', 1)[1]
+        marked = [part.count('<abbr class="gl"') for part in re.split(r'<section class="slide', body)[1:]]
+        assert [s["terms"] for s in cfg["slides"]] == marked
+        assert sum(marked) > 0
+    # Two slides that use no glossary term still build, with no marked terms.
+    for f in slides.glob("*.md"):
+        if not f.name.startswith(("01-", "11-")):
+            f.unlink()
+    assert cli.main(["--root", str(tmp_path), "build", "acme-talk"]) == 0
+    page = (tmp_path / "dist" / "acme-talk" / "index.html").read_text(encoding="utf-8")
+    cfg = json.loads(re.search(r'id="deck-config">(.*?)</script>', page, re.DOTALL).group(1).replace("<\\/", "</"))
+    assert len(cfg["slides"]) == 2
+    assert all(s["terms"] == 0 for s in cfg["slides"])
