@@ -12,6 +12,10 @@ update. See [docs/releasing.md](docs/releasing.md) for how a release happens.
 - [docs/testing.md](docs/testing.md), a guide for people testing prepdeck: what to try, what to look for, and how to report a problem.
 - GitHub issue forms for install problems, bugs and tester feedback, and a CONTRIBUTING guide.
 
+**Changed**
+
+- The README's Start here now sets `PREPDECK_HOME` and `PREPDECK_NODE_MODULES` for your terminal, so the walkthroughs work right after it, and points testers to the tester guide at the top.
+
 ## [0.1.1] - 2026-12-10
 
 A fix release for Mac users and for deck tests. Nothing about how you write a book or a deck changes.
